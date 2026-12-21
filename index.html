@@ -120,7 +120,7 @@ footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #f
 @keyframes snowfall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
 @media(max-width:700px){.hero-art{right:-25px;top:65px;transform:scale(.72);transform-origin:top right;opacity:.35}.hero{min-height:360px}.hero h1,.hero p,.hero .eyebrow,.search-wrap{position:relative;z-index:1}}
 
-</style>
+.neon-levelbar{max-width:900px;margin:10px auto 6px;display:flex;justify-content:space-between;gap:12px;color:#aebbd7;font-size:11px;font-weight:900;letter-spacing:1.4px}.neon-levelname b{color:#c3a5ff;margin-left:8px}.neon-progress{max-width:900px;height:6px;margin:0 auto 10px;border-radius:9px;background:#252b45;overflow:hidden}.neon-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#8b72ff,#46d9e8);box-shadow:0 0 12px #46d9e8;transition:width .1s}</style>
 </head>
 <body>\n<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 <header>
@@ -177,11 +177,11 @@ pad.addEventListener('click',()=>{if(!round)return;if(!ready){clearTimeout(timer
 }
 if(g==='neon'){
 title.innerText='⚡ Neon Dash';
-area.innerHTML='<button id="shopToggle" class="shop-open">🛒 FREE SHOP</button><div class="shop" id="styleShop" hidden><div class="shop-heading"><div><h3>FREE STYLE SHOP</h3><p>Everything is free. Preview it, then equip it!</p></div><span class="free-tag">ALL FREE</span></div><h4>CUBE SKINS</h4><div class="shop-grid" id="skinShop"></div><h4>MAPS</h4><div class="shop-grid maps-grid" id="mapShop"></div></div><p class="neon-help">SPACE / ↑ / W or tap to jump. Land on floating boxes, avoid spikes and saws!</p><canvas id="neonCanvas" width="800" height="360" style="width:100%;max-width:900px;background:#101020;border-radius:12px;touch-action:manipulation"></canvas><div class="neon-bottom"><h3 id="neonScore">Score: 0</h3><p id="neonBest">Best: 0</p><button id="neonRestart">RESTART RUN</button></div>';
+area.innerHTML='<button id="shopToggle" class="shop-open">🛒 FREE SHOP</button><div class="shop" id="styleShop" hidden><div class="shop-heading"><div><h3>FREE STYLE SHOP</h3><p>Everything is free. Preview it, then equip it!</p></div><span class="free-tag">ALL FREE</span></div><h4>CUBE SKINS</h4><div class="shop-grid" id="skinShop"></div><h4>MAPS</h4><div class="shop-grid maps-grid" id="mapShop"></div></div><div class="neon-levelbar"><span class="neon-levelname">LEVEL 01 <b>NEON MADNESS</b></span><span id="levelProgress">0% COMPLETE</span></div><div class="neon-progress"><i id="levelProgressFill"></i></div><p class="neon-help">NEON MADNESS · SPACE / ↑ / W or tap to jump. Avoid the obstacles and reach the finish!</p><canvas id="neonCanvas" width="800" height="360" style="width:100%;max-width:900px;background:#101020;border-radius:12px;touch-action:manipulation"></canvas><div class="neon-bottom"><h3 id="neonScore">Score: 0</h3><p id="neonBest">Best: 0</p><button id="neonRestart">RESTART RUN</button></div>';
 const canvas=document.getElementById('neonCanvas'),ctx=canvas.getContext('2d');
 const skins={violet:['#a879ff','#e6d7ff'],cyan:['#35eaff','#d6fcff'],lime:['#b6ff42','#f2ffd2'],sunset:['#ff6b9e','#ffe0a8'],gold:['#ffc94a','#fff2b3'],ice:['#8bdcff','#effbff'],flame:['#ff7438','#ffe1a1'],pink:['#ff65d4','#ffe4fa']};
 const maps={neon:['#17143a','#101b30','#24e9ff','#ff42c8'],sunset:['#54294f','#241b39','#ffb45e','#ff5d88'],forest:['#153b38','#102723','#8bff9d','#e7f56b'],ice:['#183c5d','#101e39','#8cecff','#a9a5ff'],volcano:['#51251f','#211522','#ff8b42','#ff3f67']};
-let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65;
+let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65,levelComplete=false,patternIndex=0;\nconst levelLength=2250;\nconst madnessPattern=[['spike',75],['spike',155],['double',250],['block',355],['spike',455],['spike',535],['double',635],['platform',750],['spike',850],['block',950],['double',1055],['saw',1170],['spike',1280],['double',1375],['platform',1490],['tall',1600],['spike',1710],['double',1810],['saw',1930],['spike',2040]];
 const scoreEl=document.getElementById('neonScore'),bestEl=document.getElementById('neonBest');let best=Number(localStorage.getItem('pdNeonBest')||0);bestEl.innerText='Best: '+best;
 function makeShop(){
 const ss=document.getElementById('skinShop'),ms=document.getElementById('mapShop');
@@ -194,7 +194,7 @@ makeShop();
 const shopPanel=document.getElementById('styleShop'),shopButton=document.getElementById('shopToggle');
 shopButton.onclick=()=>{shopPanel.hidden=!shopPanel.hidden;shopButton.innerText=shopPanel.hidden?'🛒 FREE SHOP':'✕ CLOSE SHOP';};
 function jump(){if(alive&&(y>=244||obstacles.some(o=>o.type==='platform'&&y+34>=o.top-3&&y+34<=o.top+5&&105+29>o.x&&105+5<o.x+o.w))){vy=-14;}}
-function spawn(){
+function spawnLevelObstacle(type){let w=type==='spike'?34:type==='double'?70:type==='platform'?115:type==='block'?42:type==='tall'?48:38;let h=type==='platform'?13:type==='block'?42:type==='tall'?72:type==='saw'?42:type==='spike'?42:38;let top=type==='platform'?ground-92:ground-h;obstacles.push({type,x:820,w,h,top,passed:false});}\nfunction spawn(){
 let type=['spike','spike','double','block','tall','saw','platform'][Math.floor(Math.random()*7)];
 if(type==='platform'&&Math.random()<.5)type='block';
 let w=type==='spike'?25+Math.random()*48:type==='double'?55+Math.random()*42:type==='platform'?75+Math.random()*55:type==='block'?34+Math.random()*26:type==='tall'?36+Math.random()*22:38;
@@ -229,16 +229,16 @@ if(playerR>o.x+3&&playerL<o.x+o.w-3&&playerB>o.top+5&&playerT<ground-2)alive=fal
 }
 if(!o.passed&&o.x+o.w<105){o.passed=true;score+=10;}
 });
-obstacles=obstacles.filter(o=>o.x>-180);if(frame>=nextSpawn){spawn();nextSpawn=frame+Math.max(48,Math.floor(58+Math.random()*90-(speed-5)*3));}
-score+=.12;speed=Math.min(10,5+score/500);scoreEl.innerText='Score: '+Math.floor(score);
+obstacles=obstacles.filter(o=>o.x>-180);if(patternIndex<madnessPattern.length&&frame>=madnessPattern[patternIndex][1]){spawnLevelObstacle(madnessPattern[patternIndex][0]);patternIndex++;}
+score+=.12;speed=5;scoreEl.innerText='Score: '+Math.floor(score);const progress=Math.min(100,Math.floor(frame/levelLength*100));document.getElementById('levelProgress').innerText=progress+'% COMPLETE';document.getElementById('levelProgressFill').style.width=progress+'%';if(frame>=levelLength){alive=false;levelComplete=true;}
 if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('pdNeonBest',best);bestEl.innerText='Best: '+best;}
 }
-if(!alive){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.shadowColor=pal[3];ctx.shadowBlur=18;ctx.font='bold 42px Arial';ctx.fillText('RUN OVER',400,145);ctx.shadowBlur=0;ctx.font='20px Arial';ctx.fillText('Score '+Math.floor(score)+' · Restart to try again',400,182);ctx.textAlign='left';}
+if(!alive){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.shadowColor=pal[3];ctx.shadowBlur=18;ctx.font='bold 42px Arial';ctx.fillText(levelComplete?'LEVEL COMPLETE!':'RUN OVER',400,145);ctx.shadowBlur=0;ctx.font='20px Arial';ctx.fillText(levelComplete?'NEON MADNESS CLEARED!':'Score '+Math.floor(score)+' · Restart to try again',400,182);ctx.textAlign='left';}
 if(alive)raf=requestAnimationFrame(draw);
 }
 function key(e){if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();jump();}}
 document.addEventListener('keydown',key);canvas.addEventListener('pointerdown',jump);
-function restart(){cancelAnimationFrame(raf);y=245;vy=0;obstacles=[];score=0;speed=5;alive=true;frame=0;nextSpawn=55+Math.floor(Math.random()*55);draw();}
+function restart(){cancelAnimationFrame(raf);y=245;vy=0;obstacles=[];score=0;speed=5;alive=true;levelComplete=false;patternIndex=0;frame=0;document.getElementById('levelProgress').innerText='0% COMPLETE';document.getElementById('levelProgressFill').style.width='0%';draw();}
 document.getElementById('neonRestart').onclick=restart;draw();
 neonCleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown',key);canvas.removeEventListener('pointerdown',jump);};
 }
