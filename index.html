@@ -65,6 +65,24 @@ main{max-width:1180px;margin:auto;padding:8px 24px 55px}
 
 footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #ffffff0d;font-size:12px}
 @media(max-width:600px){header{height:auto;padding:16px 20px}.logo{font-size:19px}nav{gap:14px}.hero{padding:48px 20px 34px}main{padding:8px 20px 40px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.thumb{height:112px;font-size:48px}.game h3{font-size:14px;margin:12px 11px 5px}.game p{margin:0 11px 13px;font-size:11px}#player{padding:14px}.player-top h2{font-size:18px}#gameArea{padding:12px}}
+
+.game:after{content:"PLAY NOW  ↗";position:absolute;right:12px;top:12px;padding:6px 9px;border-radius:7px;background:#090d1dcc;color:#dcd5ff;font-size:9px;font-weight:900;letter-spacing:1px;opacity:0;transform:translateY(-4px);transition:.2s}
+.game:hover:after{opacity:1;transform:translateY(0)}
+.game{box-shadow:0 8px 24px #0002}
+.game h3{font-size:15px;letter-spacing:.8px}
+.game p{font-size:12px}
+#gameArea{transition:background .2s}
+.game-controls{max-width:620px;margin:10px auto;padding:20px}
+.game-controls p,.neon-help{color:#b8c2d8;line-height:1.6}
+#gameArea button{min-width:130px;padding:12px 20px;font-size:13px;letter-spacing:.5px}
+#gameArea button:disabled{opacity:.7;cursor:wait}
+#gameArea h2{font-size:clamp(22px,4vw,34px);margin:22px 0}
+.neon-toolbar,.neon-bottom{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin:10px auto}
+.neon-toolbar label{display:flex;align-items:center;gap:8px;color:#d9ddf0;font-size:13px;font-weight:700}
+.neon-toolbar select{background:#202842;color:white;border:1px solid #46516f;border-radius:8px;padding:9px}
+.neon-help{margin:8px}
+.neon-bottom h3,.neon-bottom p{margin:8px;color:#dce5ff}
+@media(max-width:600px){.neon-toolbar{gap:10px}.neon-toolbar label{font-size:11px}.neon-toolbar select{max-width:145px}}
 </style>
 </head>
 <body>
@@ -102,184 +120,83 @@ footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #f
 <footer>© 2026 PIXEL DASH · Made for gamers 🎮</footer>
 <script>
 let currentCategory='All';
+let activeGame=null;
+let neonCleanup=null;
 function filterGames(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.game').forEach(g=>{
-g.style.display=(g.dataset.name.toLowerCase().includes(q)&&(currentCategory==='All'||g.dataset.category===currentCategory))?'block':'none';
-});
+const q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.game').forEach(g=>{g.style.display=(g.dataset.name.toLowerCase().includes(q)&&(currentCategory==='All'||g.dataset.category===currentCategory))?'block':'none';});
 }
-function category(c,b){
-currentCategory=c;
-document.querySelectorAll('.categories button').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-filterGames();
-}
-function closeGame(){
-if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
-document.getElementById('player').style.display='none';
-document.getElementById('games').scrollIntoView();
-}
-function toggleFullscreen(){
-const player=document.getElementById('player');
-if(!document.fullscreenElement){
-if(player.requestFullscreen){player.requestFullscreen().catch(()=>{});}
-}else{document.exitFullscreen().catch(()=>{});}
-}
-document.addEventListener('fullscreenchange',()=>{
-const b=document.getElementById('fullscreenBtn');
-if(b)b.innerText=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';
-});
+function category(c,b){currentCategory=c;document.querySelectorAll('.categories button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterGames();}
+function closeGame(){if(neonCleanup)neonCleanup();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.getElementById('player').style.display='none';document.getElementById('games').scrollIntoView();}
+function toggleFullscreen(){const p=document.getElementById('player');if(!document.fullscreenElement){if(p.requestFullscreen)p.requestFullscreen().catch(()=>{});}else document.exitFullscreen().catch(()=>{});}
+document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('fullscreenBtn');if(b)b.innerText=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';});
 function play(g){
-let area=document.getElementById('gameArea');
-let title=document.getElementById('gameTitle');
+if(neonCleanup)neonCleanup();
+activeGame=g;
+const area=document.getElementById('gameArea'),title=document.getElementById('gameTitle');
 document.getElementById('player').style.display='block';
 if(g==='reaction'){
 title.innerText='⚡ Reaction Rush';
-area.innerHTML='<p>Click start. Wait for green, then click quickly!</p><button id="start">Start</button><p id="result">Your time appears here.</p>';
-document.getElementById('start').onclick=()=>{
-let start=document.getElementById('start');
-start.disabled=true;
-area.style.background='#9a2929';
-document.getElementById('result').innerText='Wait for green...';
-setTimeout(()=>{
-area.style.background='#168a48';
-let time=Date.now();
-document.getElementById('result').innerText='CLICK NOW!';
-area.onclick=()=>{
-document.getElementById('result').innerText='Reaction time: '+(Date.now()-time)+' ms!';
-area.onclick=null;
-};
-},1000+Math.random()*3000);
-};
+area.innerHTML='<div class="game-controls"><p>Wait for the panel to turn green, then click as fast as you can. Jump the gun and your round is over!</p><button id="reactionStart">START ROUND</button><h2 id="reactionResult">Ready to test your reflexes?</h2><p id="reactionBest">Personal best: --</p></div>';
+let timer=null,ready=false,started=0,finished=false;
+const result=document.getElementById('reactionResult'),btn=document.getElementById('reactionStart'),best=document.getElementById('reactionBest');
+let record=Number(localStorage.getItem('pdReactionBest')||0);
+best.innerText='Personal best: '+(record?record+' ms':'--');
+function reset(){clearTimeout(timer);ready=false;finished=false;area.style.background='#0b1020';btn.disabled=false;btn.innerText='START ROUND';}
+btn.onclick=()=>{reset();btn.disabled=true;btn.innerText='WAIT...';result.innerText='Stay focused...';area.style.background='#7b283d';timer=setTimeout(()=>{ready=true;started=performance.now();area.style.background='#087b49';result.innerText='CLICK NOW!';btn.innerText='';},1200+Math.random()*3500);};
+area.onclick=()=>{if(!btn.disabled||finished)return;if(!ready){clearTimeout(timer);finished=true;result.innerText='Too early! False start. Try again.';area.style.background='#7b283d';btn.disabled=false;btn.innerText='TRY AGAIN';return;}const ms=Math.round(performance.now()-started);ready=false;finished=true;result.innerText='Your time: '+ms+' ms'+(ms<220?' — LIGHTNING FAST!':ms<300?' — Great reaction!':' — Can you beat that?');area.style.background='#123c35';if(!record||ms<record){record=ms;localStorage.setItem('pdReactionBest',ms);best.innerText='Personal best: '+ms+' ms';}btn.disabled=false;btn.innerText='PLAY AGAIN';};
 }
 if(g==='neon'){
-title.innerText='⚡ NEON DASH';
-
-area.innerHTML=`
-<p>Jump over the spikes! SPACE, UP or tap to jump.</p>
-<canvas id="neonCanvas" width="460" height="220"
-style="width:100%;max-width:700px;background:#101020;border-radius:10px;touch-action:pan-y"></canvas>
-<h3 id="neonScore">Score: 0</h3>
-<button id="neonRestart">RESTART</button>
-`;
-
-const canvas=document.getElementById('neonCanvas');
-const ctx=canvas.getContext('2d');
-
-let cubeY=150;
-let velocity=0;
-let obstacles=[];
-let score=0;
-let speed=4;
-let alive=true;
-let frame=0;
-let animation;
-
-function jump(){
-if(alive && cubeY>=150){
-velocity=-11;
+title.innerText='⚡ Neon Dash';
+area.innerHTML='<div class="neon-toolbar"><label>Cube skin <select id="skinPick"><option value="violet">Electric Violet</option><option value="cyan">Cyber Cyan</option><option value="lime">Toxic Lime</option><option value="sunset">Sunset</option><option value="gold">Gold Rush</option></select></label><label>Obstacle set <select id="obstaclePick"><option value="mixed">Mixed obstacles</option><option value="spikes">Spike city</option><option value="blocks">Block party</option><option value="wild">Wild mix</option></select></label></div><p class="neon-help">SPACE / ↑ / W or tap to jump · Double-tap is not needed. Avoid everything!</p><canvas id="neonCanvas" width="800" height="360" style="width:100%;max-width:900px;background:#101020;border-radius:12px;touch-action:manipulation"></canvas><div class="neon-bottom"><h3 id="neonScore">Score: 0</h3><p id="neonBest">Best: 0</p><button id="neonRestart">RESTART RUN</button></div>';
+const canvas=document.getElementById('neonCanvas'),ctx=canvas.getContext('2d');
+const skins={violet:['#a879ff','#e6d7ff'],cyan:['#35eaff','#d6fcff'],lime:['#b6ff42','#f2ffd2'],sunset:['#ff6b9e','#ffe0a8'],gold:['#ffc94a','#fff2b3']};
+let y=245,vy=0,obs=[],score=0,speed=5,alive=true,frame=0,raf=0,skin='violet',set='mixed',best=Number(localStorage.getItem('pdNeonBest')||0),ground=280;
+const scoreEl=document.getElementById('neonScore'),bestEl=document.getElementById('neonBest'),skinPick=document.getElementById('skinPick'),obstaclePick=document.getElementById('obstaclePick');
+bestEl.innerText='Best: '+best;
+skinPick.onchange=()=>skin=skinPick.value;obstaclePick.onchange=()=>set=obstaclePick.value;
+function jump(){if(alive&&y>=244){vy=-14;}}
+function spawn(){
+let type;
+if(set==='spikes')type=Math.random()<.65?'spike':'double';
+else if(set==='blocks')type=Math.random()<.55?'block':'tall';
+else if(set==='wild')type=['spike','double','block','tall','saw'][Math.floor(Math.random()*5)];
+else type=['spike','double','block','tall'][Math.floor(Math.random()*4)];
+const widths={spike:34,double:66,block:38,tall:42,saw:42};
+obs.push({type,x:820,w:widths[type],passed:false});
 }
+function drawObstacle(o){
+ctx.save();ctx.shadowBlur=14;ctx.shadowColor='#ff4acb';ctx.fillStyle=o.type==='block'?'#ff9b42':o.type==='saw'?'#ff557d':'#ff42c8';
+if(o.type==='spike'||o.type==='double'){let count=o.type==='double'?2:1;for(let i=0;i<count;i++){let x=o.x+i*32;ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+17,ground-48);ctx.lineTo(x+34,ground);ctx.closePath();ctx.fill();}}
+else if(o.type==='block'||o.type==='tall'){ctx.fillRect(o.x,ground-(o.type==='block'?38:66),o.w,o.type==='block'?38:66);ctx.strokeStyle='#ffe1a8';ctx.lineWidth=3;ctx.strokeRect(o.x+4,ground-(o.type==='block'?34:62),o.w-8,(o.type==='block'?30:58));}
+else{ctx.translate(o.x+21,ground-22);ctx.rotate(frame*.09);ctx.beginPath();for(let i=0;i<16;i++){let a=i*Math.PI/8,r=i%2?13:22;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.fillStyle='#fff1f7';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();}
+ctx.restore();
 }
-
 function draw(){
-ctx.clearRect(0,0,460,220);
-
-// Background
-ctx.fillStyle='#17152d';
-ctx.fillRect(0,0,460,220);
-
-// Neon ground
-ctx.fillStyle='#00eaff';
-ctx.fillRect(0,180,460,3);
-
-// Cube
-ctx.fillStyle='#9b5cff';
-ctx.shadowColor='#9b5cff';
-ctx.shadowBlur=15;
-ctx.fillRect(65,cubeY,25,25);
-ctx.shadowBlur=0;
-
-// Spikes
-ctx.fillStyle='#ff35ce';
-obstacles.forEach(o=>{
-ctx.beginPath();
-ctx.moveTo(o.x,180);
-ctx.lineTo(o.x+18,150);
-ctx.lineTo(o.x+36,180);
-ctx.fill();
-});
-
+ctx.clearRect(0,0,800,360);
+let grad=ctx.createLinearGradient(0,0,0,360);grad.addColorStop(0,'#17143a');grad.addColorStop(1,'#101b30');ctx.fillStyle=grad;ctx.fillRect(0,0,800,360);
+ctx.strokeStyle='#ffffff12';ctx.lineWidth=1;for(let x=0;x<800;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ground);ctx.stroke();}
+for(let i=0;i<32;i++){let sx=(i*97-frame*1.2)%800;if(sx<0)sx+=800;ctx.fillStyle='#b9caff88';ctx.fillRect(sx,(i*53)%220,2,2);}
+ctx.fillStyle='#24e9ff';ctx.shadowColor='#24e9ff';ctx.shadowBlur=16;ctx.fillRect(0,ground,800,4);ctx.shadowBlur=0;
+const colours=skins[skin];ctx.save();ctx.translate(105,y+17);ctx.rotate(Math.max(-.35,Math.min(.35,vy*.025)));ctx.shadowColor=colours[0];ctx.shadowBlur=22;ctx.fillStyle=colours[0];ctx.fillRect(-17,-17,34,34);ctx.strokeStyle=colours[1];ctx.lineWidth=3;ctx.strokeRect(-13,-13,26,26);ctx.fillStyle='#14152b';ctx.fillRect(-7,-5,5,5);ctx.fillRect(4,-5,5,5);ctx.restore();
+obs.forEach(drawObstacle);
 if(alive){
-frame++;
-
-velocity+=0.55;
-cubeY+=velocity;
-
-if(cubeY>150){
-cubeY=150;
-velocity=0;
+frame++;vy+=.72;y+=vy;if(y>244){y=244;vy=0;}
+if(frame%Math.max(52,Math.floor(92-(speed-5)*7))===0)spawn();
+obs.forEach(o=>{o.x-=speed;let top=o.type==='block'?ground-38:o.type==='tall'?ground-66:o.type==='saw'?ground-44:ground-48;let ow=o.type==='double'?66:o.w;let playerL=88,playerR=122,playerT=y,playerB=y+34;if(playerR>o.x+5&&playerL<o.x+ow-5&&playerB>top+7&&playerT<ground-2)alive=false;if(!o.passed&&o.x+ow<105){o.passed=true;score+=10;}});
+obs=obs.filter(o=>o.x>-100);score+=0.12;speed=Math.min(10,5+score/450);
+scoreEl.innerText='Score: '+Math.floor(score);
+if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('pdNeonBest',best);bestEl.innerText='Best: '+best;}
 }
-
-if(frame%85===0){
-obstacles.push({x:460});
+if(!alive){ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.shadowColor='#ff42c8';ctx.shadowBlur=18;ctx.font='bold 42px Arial';ctx.fillText('RUN OVER',400,145);ctx.shadowBlur=0;ctx.font='20px Arial';ctx.fillText('Score '+Math.floor(score)+'  ·  Press restart to go again',400,182);ctx.textAlign='left';}
+if(alive)raf=requestAnimationFrame(draw);
 }
-
-obstacles.forEach(o=>o.x-=speed);
-obstacles=obstacles.filter(o=>o.x>-40);
-
-obstacles.forEach(o=>{
-if(65+25>o.x+5 && 65<o.x+31 && cubeY+25>150){
-alive=false;
+function key(e){if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();jump();}}
+document.addEventListener('keydown',key);canvas.addEventListener('pointerdown',jump);
+function restart(){cancelAnimationFrame(raf);y=244;vy=0;obs=[];score=0;speed=5;alive=true;frame=0;draw();}
+document.getElementById('neonRestart').onclick=restart;draw();
+neonCleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown',key);canvas.removeEventListener('pointerdown',jump);};
 }
-});
-
-score++;
-speed=Math.min(8,4+score/1500);
-
-document.getElementById('neonScore').innerText=
-'Score: '+Math.floor(score/10);
-}
-
-if(!alive){
-ctx.fillStyle='white';
-ctx.font='bold 27px Arial';
-ctx.textAlign='center';
-ctx.fillText('GAME OVER!',230,95);
-ctx.font='15px Arial';
-ctx.fillText('Try again!',230,120);
-ctx.textAlign='left';
-}
-
-if(alive){
-animation=requestAnimationFrame(draw);
-}
-}
-
-function keyHandler(e){
-if(e.code==='Space'||e.code==='ArrowUp'){
-e.preventDefault();
-jump();
-}
-}
-
-document.addEventListener('keydown',keyHandler);
-canvas.addEventListener('pointerdown',jump);
-
-document.getElementById('neonRestart').onclick=()=>{
-cancelAnimationFrame(animation);
-cubeY=150;
-velocity=0;
-obstacles=[];
-score=0;
-speed=4;
-frame=0;
-alive=true;
-draw();
-};
-
-draw();
-}
-
 document.getElementById('player').scrollIntoView({behavior:'smooth'});
 }
 </script>
