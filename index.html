@@ -271,7 +271,7 @@ const skins={violet:['#a879ff','#e6d7ff'],cyan:['#35eaff','#d6fcff'],lime:['#b6f
 const maps={neon:['#17143a','#101b30','#24e9ff','#ff42c8'],sunset:['#54294f','#241b39','#ffb45e','#ff5d88'],forest:['#153b38','#102723','#8bff9d','#e7f56b'],ice:['#183c5d','#101e39','#8cecff','#a9a5ff'],volcano:['#51251f','#211522','#ff8b42','#ff3f67']};
 let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65,levelComplete=false,patternIndex=0,cubeRotation=0,currentLevel=0,unlockedLevels=Math.max(1,Math.min(10,Number(localStorage.getItem('pdUnlockedLevels')||1))),attempts=0,jumpHeld=false,particles=[],crashAt=0,audioCtx=null,crashing=false;
 const levelNames=['NEON MADNESS','CYBER CIRCUIT','LASER LANE','PIXEL PANIC','VOLTAGE VALLEY','GLITCH RUN','NOVA DRIVE','SHOCKWAVE','HYPERSPACE','FINAL OVERLOAD'];
-const basePattern=[['spike',75],['spike',155],['double',250],['block',355],['spike',455],['spike',535],['double',635],['platform',750],['spike',850],['block',950],['double',1055],['saw',1170],['spike',1280],['double',1375],['platform',1490],['tall',1600],['spike',1710],['double',1810],['saw',1930],['spike',2040]];
+const basePattern=[['spike',75],['spike',155],['double',250],['block',355],['spike',455],['pad',535],['double',635],['platform',750],['spike',850],['block',950],['double',1055],['saw',1170],['spike',1280],['double',1375],['platform',1490],['tall',1600],['spike',1710],['double',1810],['saw',1930],['spike',2040]];
 const levelConfigs=levelNames.map((name,i)=>({name,length:2250+i*180,speed:5+i*.22,pattern:basePattern.map(([type,at],j)=>[((i+j)%7===4?'saw':(i>2&&j%5===2?'double':type)),Math.round(at*(1+i*.055))])}));
 let levelLength=levelConfigs[0].length,madnessPattern=levelConfigs[0].pattern,paused=true;
 const scoreEl=document.getElementById('neonScore'),bestEl=document.getElementById('neonBest');let best=Number(localStorage.getItem('pdNeonBest')||0);bestEl.innerText='Best: '+best;
@@ -323,6 +323,8 @@ frame++;let oldBottom=y+34;vy+=.72;y+=vy;if(y>244){y=244;vy=0;cubeRotation=Math.
 obstacles.forEach(o=>{o.x-=speed;
 if(o.type==='platform'){
 if(vy>=0&&oldBottom<=o.top&&y+34>=o.top&&105+29>o.x&&105+5<o.x+o.w){y=o.top-34;vy=0;}
+}else if(o.type==='pad'){
+if(!o.activated&&105+29>o.x&&105+5<o.x+o.w&&y+34>=o.top-8&&y+34<=ground+8){o.activated=true;vy=-19;sound(880,.13,'triangle');burst(120,ground-8,12);}
 }else{
 let playerL=89,playerR=121,playerT=y,playerB=y+34;
 if(playerR>o.x+3&&playerL<o.x+o.w-3&&playerB>o.top+5&&playerT<ground-2)crash();
