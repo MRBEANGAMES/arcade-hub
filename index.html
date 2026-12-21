@@ -170,7 +170,7 @@ ss.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{skin=btn.datase
 ms.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=()=>{map=btn.dataset.map;localStorage.setItem('pdMap',map);makeShop();});
 }
 makeShop();
-function jump(){if(alive&&(y>=244||platforms.some(p=>y+34>=p.y-3&&y+34<=p.y+5&&105+34>p.x&&105<p.x+p.w))){vy=-14;}}
+function jump(){if(alive&&(y>=244||obstacles.some(o=>o.type==='platform'&&y+34>=o.top-3&&y+34<=o.top+5&&105+29>o.x&&105+5<o.x+o.w))){vy=-14;}}
 function spawn(){
 let type=['spike','spike','double','block','tall','saw','platform'][Math.floor(Math.random()*7)];
 if(type==='platform'&&Math.random()<.5)type='block';
