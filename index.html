@@ -145,6 +145,135 @@ score++;
 document.getElementById('result').innerText='Aliens defeated: '+score+' 👾';
 };
 }
+  
+if(g==='neon'){
+title.innerText='⚡ NEON DASH';
+
+area.innerHTML=`
+<p>Jump over the spikes! SPACE, UP or tap to jump.</p>
+<canvas id="neonCanvas" width="460" height="220"
+style="width:100%;max-width:460px;background:#101020;border-radius:10px;touch-action:pan-y"></canvas>
+<h3 id="neonScore">Score: 0</h3>
+<button id="neonRestart">RESTART</button>
+`;
+
+const canvas=document.getElementById('neonCanvas');
+const ctx=canvas.getContext('2d');
+
+let cubeY=150;
+let velocity=0;
+let obstacles=[];
+let score=0;
+let speed=4;
+let alive=true;
+let frame=0;
+let animation;
+
+function jump(){
+if(alive && cubeY>=150){
+velocity=-11;
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,460,220);
+
+// Background
+ctx.fillStyle='#17152d';
+ctx.fillRect(0,0,460,220);
+
+// Neon ground
+ctx.fillStyle='#00eaff';
+ctx.fillRect(0,180,460,3);
+
+// Cube
+ctx.fillStyle='#9b5cff';
+ctx.shadowColor='#9b5cff';
+ctx.shadowBlur=15;
+ctx.fillRect(65,cubeY,25,25);
+ctx.shadowBlur=0;
+
+// Spikes
+ctx.fillStyle='#ff35ce';
+obstacles.forEach(o=>{
+ctx.beginPath();
+ctx.moveTo(o.x,180);
+ctx.lineTo(o.x+18,150);
+ctx.lineTo(o.x+36,180);
+ctx.fill();
+});
+
+if(alive){
+frame++;
+
+velocity+=0.55;
+cubeY+=velocity;
+
+if(cubeY>150){
+cubeY=150;
+velocity=0;
+}
+
+if(frame%85===0){
+obstacles.push({x:460});
+}
+
+obstacles.forEach(o=>o.x-=speed);
+obstacles=obstacles.filter(o=>o.x>-40);
+
+obstacles.forEach(o=>{
+if(65+25>o.x+5 && 65<o.x+31 && cubeY+25>150){
+alive=false;
+}
+});
+
+score++;
+speed=Math.min(8,4+score/1500);
+
+document.getElementById('neonScore').innerText=
+'Score: '+Math.floor(score/10);
+}
+
+if(!alive){
+ctx.fillStyle='white';
+ctx.font='bold 27px Arial';
+ctx.textAlign='center';
+ctx.fillText('GAME OVER!',230,95);
+ctx.font='15px Arial';
+ctx.fillText('Try again!',230,120);
+ctx.textAlign='left';
+}
+
+if(alive){
+animation=requestAnimationFrame(draw);
+}
+}
+
+function keyHandler(e){
+if(e.code==='Space'||e.code==='ArrowUp'){
+e.preventDefault();
+jump();
+}
+}
+
+document.addEventListener('keydown',keyHandler);
+canvas.addEventListener('pointerdown',jump);
+
+document.getElementById('neonRestart').onclick=()=>{
+cancelAnimationFrame(animation);
+cubeY=150;
+velocity=0;
+obstacles=[];
+score=0;
+speed=4;
+frame=0;
+alive=true;
+draw();
+};
+
+draw();
+}
+
 document.getElementById('player').scrollIntoView({behavior:'smooth'});
 }
 </script>
