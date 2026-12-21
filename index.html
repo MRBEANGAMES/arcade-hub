@@ -99,6 +99,11 @@ footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #f
 .map-preview:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-17px;height:40px;background:repeating-linear-gradient(90deg,transparent 0 18px,var(--glow) 19px 20px),repeating-linear-gradient(0deg,transparent 0 12px,var(--glow) 13px 14px);transform:perspective(45px) rotateX(24deg)}
 .map-preview i{position:absolute;width:15px;height:15px;background:#fff;border:3px solid var(--glow);left:42%;top:12px;box-shadow:0 0 10px var(--glow);transform:rotate(12deg)}
 @media(max-width:600px){.shop{padding:9px}.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.maps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-item{padding:5px}.shop-item>b{font-size:9px}.shop-item button{font-size:8px!important;padding:6px 2px!important}}
+
+.shop-open{display:block;margin:8px auto 12px!important;background:linear-gradient(100deg,#7359e8,#a34fe0)!important;border:1px solid #c2a4ff!important;box-shadow:0 5px 20px #8655ff44;font-size:14px!important;letter-spacing:1px;padding:12px 24px!important}
+.shop[hidden]{display:none!important}
+.shop:not([hidden]){animation:shopPop .18s ease-out}
+@keyframes shopPop{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
@@ -156,11 +161,11 @@ pad.addEventListener('click',()=>{if(!round)return;if(!ready){clearTimeout(timer
 }
 if(g==='neon'){
 title.innerText='⚡ Neon Dash';
-area.innerHTML='<div class="shop"><div class="shop-heading"><div><h3>FREE STYLE SHOP</h3><p>Everything is free. Preview it, then equip it!</p></div><span class="free-tag">ALL FREE</span></div><h4>CUBE SKINS</h4><div class="shop-grid" id="skinShop"></div><h4>MAPS</h4><div class="shop-grid maps-grid" id="mapShop"></div></div><p class="neon-help">SPACE / ↑ / W or tap to jump. Land on floating boxes, avoid spikes and saws!</p><canvas id="neonCanvas" width="800" height="360" style="width:100%;max-width:900px;background:#101020;border-radius:12px;touch-action:manipulation"></canvas><div class="neon-bottom"><h3 id="neonScore">Score: 0</h3><p id="neonBest">Best: 0</p><button id="neonRestart">RESTART RUN</button></div>';
+area.innerHTML='<button id="shopToggle" class="shop-open">🛒 FREE SHOP</button><div class="shop" id="styleShop" hidden><div class="shop-heading"><div><h3>FREE STYLE SHOP</h3><p>Everything is free. Preview it, then equip it!</p></div><span class="free-tag">ALL FREE</span></div><h4>CUBE SKINS</h4><div class="shop-grid" id="skinShop"></div><h4>MAPS</h4><div class="shop-grid maps-grid" id="mapShop"></div></div><p class="neon-help">SPACE / ↑ / W or tap to jump. Land on floating boxes, avoid spikes and saws!</p><canvas id="neonCanvas" width="800" height="360" style="width:100%;max-width:900px;background:#101020;border-radius:12px;touch-action:manipulation"></canvas><div class="neon-bottom"><h3 id="neonScore">Score: 0</h3><p id="neonBest">Best: 0</p><button id="neonRestart">RESTART RUN</button></div>';
 const canvas=document.getElementById('neonCanvas'),ctx=canvas.getContext('2d');
 const skins={violet:['#a879ff','#e6d7ff'],cyan:['#35eaff','#d6fcff'],lime:['#b6ff42','#f2ffd2'],sunset:['#ff6b9e','#ffe0a8'],gold:['#ffc94a','#fff2b3'],ice:['#8bdcff','#effbff'],flame:['#ff7438','#ffe1a1'],pink:['#ff65d4','#ffe4fa']};
 const maps={neon:['#17143a','#101b30','#24e9ff','#ff42c8'],sunset:['#54294f','#241b39','#ffb45e','#ff5d88'],forest:['#153b38','#102723','#8bff9d','#e7f56b'],ice:['#183c5d','#101e39','#8cecff','#a9a5ff'],volcano:['#51251f','#211522','#ff8b42','#ff3f67']};
-let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[];
+let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65;
 const scoreEl=document.getElementById('neonScore'),bestEl=document.getElementById('neonBest');let best=Number(localStorage.getItem('pdNeonBest')||0);bestEl.innerText='Best: '+best;
 function makeShop(){
 const ss=document.getElementById('skinShop'),ms=document.getElementById('mapShop');
@@ -170,18 +175,21 @@ ss.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{skin=btn.datase
 ms.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=()=>{map=btn.dataset.map;localStorage.setItem('pdMap',map);makeShop();});
 }
 makeShop();
+const shopPanel=document.getElementById('styleShop'),shopButton=document.getElementById('shopToggle');
+shopButton.onclick=()=>{shopPanel.hidden=!shopPanel.hidden;shopButton.innerText=shopPanel.hidden?'🛒 FREE SHOP':'✕ CLOSE SHOP';};
 function jump(){if(alive&&(y>=244||obstacles.some(o=>o.type==='platform'&&y+34>=o.top-3&&y+34<=o.top+5&&105+29>o.x&&105+5<o.x+o.w))){vy=-14;}}
 function spawn(){
 let type=['spike','spike','double','block','tall','saw','platform'][Math.floor(Math.random()*7)];
 if(type==='platform'&&Math.random()<.5)type='block';
 let w=type==='spike'?25+Math.random()*48:type==='double'?55+Math.random()*42:type==='platform'?75+Math.random()*55:type==='block'?34+Math.random()*26:type==='tall'?36+Math.random()*22:38;
-let h=type==='platform'?13:type==='block'?35+Math.random()*18:type==='tall'?60+Math.random()*20:type==='saw'?42:48;
+let h=type==='platform'?13:type==='block'?35+Math.random()*18:type==='tall'?60+Math.random()*20:type==='saw'?42: type==='spike'?28+Math.random()*48:30+Math.random()*42;
 let top=type==='platform'?ground-(75+Math.random()*55):ground-h;
+if(type==='spike'||type==='double')w=type==='spike'?22+Math.random()*62:48+Math.random()*82;
 obstacles.push({type,x:820,w,h,top,passed:false});
 }
 function drawObstacle(o){
 ctx.save();ctx.shadowBlur=13;ctx.shadowColor=maps[map][3];ctx.fillStyle=o.type==='block'||o.type==='tall'?'#ff9b42':o.type==='saw'?'#ff557d':o.type==='platform'?maps[map][2]:'#ff42c8';
-if(o.type==='spike'||o.type==='double'){let count=Math.max(1,Math.floor(o.w/25)),sw=o.w/count;for(let i=0;i<count;i++){let x=o.x+i*sw;ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+sw/2,ground-48);ctx.lineTo(x+sw,ground);ctx.closePath();ctx.fill();}}
+if(o.type==='spike'||o.type==='double'){let count=Math.max(1,Math.floor(o.w/25)),sw=o.w/count;for(let i=0;i<count;i++){let x=o.x+i*sw;ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x+sw/2,ground-o.h);ctx.lineTo(x+sw,ground);ctx.closePath();ctx.fill();}}
 else if(o.type==='block'||o.type==='tall'){ctx.fillRect(o.x,o.top,o.w,o.h);ctx.strokeStyle='#ffe1a8';ctx.lineWidth=3;ctx.strokeRect(o.x+4,o.top+4,o.w-8,o.h-8);}
 else if(o.type==='platform'){ctx.fillRect(o.x,o.top,o.w,o.h);ctx.fillStyle='#ffffff88';ctx.fillRect(o.x+4,o.top+3,o.w-8,3);}
 else{ctx.translate(o.x+o.w/2,o.top+o.h/2);ctx.rotate(frame*.09);ctx.beginPath();for(let i=0;i<16;i++){let a=i*Math.PI/8,r=i%2?13:22;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.fillStyle='#fff1f7';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();}
@@ -205,7 +213,7 @@ if(playerR>o.x+3&&playerL<o.x+o.w-3&&playerB>o.top+5&&playerT<ground-2)alive=fal
 }
 if(!o.passed&&o.x+o.w<105){o.passed=true;score+=10;}
 });
-obstacles=obstacles.filter(o=>o.x>-160);if(frame%Math.max(55,Math.floor(100-(speed-5)*6))===0)spawn();
+obstacles=obstacles.filter(o=>o.x>-180);if(frame>=nextSpawn){spawn();nextSpawn=frame+Math.max(48,Math.floor(58+Math.random()*90-(speed-5)*3));}
 score+=.12;speed=Math.min(10,5+score/500);scoreEl.innerText='Score: '+Math.floor(score);
 if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('pdNeonBest',best);bestEl.innerText='Best: '+best;}
 }
@@ -214,7 +222,7 @@ if(alive)raf=requestAnimationFrame(draw);
 }
 function key(e){if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();jump();}}
 document.addEventListener('keydown',key);canvas.addEventListener('pointerdown',jump);
-function restart(){cancelAnimationFrame(raf);y=245;vy=0;obstacles=[];score=0;speed=5;alive=true;frame=0;draw();}
+function restart(){cancelAnimationFrame(raf);y=245;vy=0;obstacles=[];score=0;speed=5;alive=true;frame=0;nextSpawn=55+Math.floor(Math.random()*55);draw();}
 document.getElementById('neonRestart').onclick=restart;draw();
 neonCleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown',key);canvas.removeEventListener('pointerdown',jump);};
 }
