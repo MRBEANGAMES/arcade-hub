@@ -181,7 +181,9 @@ area.innerHTML='<button id="shopToggle" class="shop-open">🛒 FREE SHOP</button
 const canvas=document.getElementById('neonCanvas'),ctx=canvas.getContext('2d');
 const skins={violet:['#a879ff','#e6d7ff'],cyan:['#35eaff','#d6fcff'],lime:['#b6ff42','#f2ffd2'],sunset:['#ff6b9e','#ffe0a8'],gold:['#ffc94a','#fff2b3'],ice:['#8bdcff','#effbff'],flame:['#ff7438','#ffe1a1'],pink:['#ff65d4','#ffe4fa']};
 const maps={neon:['#17143a','#101b30','#24e9ff','#ff42c8'],sunset:['#54294f','#241b39','#ffb45e','#ff5d88'],forest:['#153b38','#102723','#8bff9d','#e7f56b'],ice:['#183c5d','#101e39','#8cecff','#a9a5ff'],volcano:['#51251f','#211522','#ff8b42','#ff3f67']};
-let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65,levelComplete=false,patternIndex=0;\nconst levelLength=2250;\nconst madnessPattern=[['spike',75],['spike',155],['double',250],['block',355],['spike',455],['spike',535],['double',635],['platform',750],['spike',850],['block',950],['double',1055],['saw',1170],['spike',1280],['double',1375],['platform',1490],['tall',1600],['spike',1710],['double',1810],['saw',1930],['spike',2040]];
+let skin=localStorage.getItem('pdSkin')||'violet',map=localStorage.getItem('pdMap')||'neon',obstacles=[],score=0,speed=5,alive=true,frame=0,raf=0,y=245,vy=0,ground=280,platforms=[],nextSpawn=65,levelComplete=false,patternIndex=0;
+const levelLength=2250;
+const madnessPattern=[['spike',75],['spike',155],['double',250],['block',355],['spike',455],['spike',535],['double',635],['platform',750],['spike',850],['block',950],['double',1055],['saw',1170],['spike',1280],['double',1375],['platform',1490],['tall',1600],['spike',1710],['double',1810],['saw',1930],['spike',2040]];
 const scoreEl=document.getElementById('neonScore'),bestEl=document.getElementById('neonBest');let best=Number(localStorage.getItem('pdNeonBest')||0);bestEl.innerText='Best: '+best;
 function makeShop(){
 const ss=document.getElementById('skinShop'),ms=document.getElementById('mapShop');
@@ -194,7 +196,8 @@ makeShop();
 const shopPanel=document.getElementById('styleShop'),shopButton=document.getElementById('shopToggle');
 shopButton.onclick=()=>{shopPanel.hidden=!shopPanel.hidden;shopButton.innerText=shopPanel.hidden?'🛒 FREE SHOP':'✕ CLOSE SHOP';};
 function jump(){if(alive&&(y>=244||obstacles.some(o=>o.type==='platform'&&y+34>=o.top-3&&y+34<=o.top+5&&105+29>o.x&&105+5<o.x+o.w))){vy=-14;}}
-function spawnLevelObstacle(type){let w=type==='spike'?34:type==='double'?70:type==='platform'?115:type==='block'?42:type==='tall'?48:38;let h=type==='platform'?13:type==='block'?42:type==='tall'?72:type==='saw'?42:type==='spike'?42:38;let top=type==='platform'?ground-92:ground-h;obstacles.push({type,x:820,w,h,top,passed:false});}\nfunction spawn(){
+function spawnLevelObstacle(type){let w=type==='spike'?34:type==='double'?70:type==='platform'?115:type==='block'?42:type==='tall'?48:38;let h=type==='platform'?13:type==='block'?42:type==='tall'?72:type==='saw'?42:type==='spike'?42:38;let top=type==='platform'?ground-92:ground-h;obstacles.push({type,x:820,w,h,top,passed:false});}
+function spawn(){
 let type=['spike','spike','double','block','tall','saw','platform'][Math.floor(Math.random()*7)];
 if(type==='platform'&&Math.random()<.5)type='block';
 let w=type==='spike'?25+Math.random()*48:type==='double'?55+Math.random()*42:type==='platform'?75+Math.random()*55:type==='block'?34+Math.random()*26:type==='tall'?36+Math.random()*22:38;
