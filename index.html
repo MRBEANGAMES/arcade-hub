@@ -7,42 +7,59 @@
 <title>PIXEL DASH - Free Online Games</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10111b;color:white;font-family:Arial,sans-serif}
-header{background:#191a28;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:900;color:#8d72ff;letter-spacing:1px}
-nav a{color:#ddd;text-decoration:none;margin:0 10px}
-.hero{padding:45px 6%;background:linear-gradient(110deg,#30205c,#15182d)}
-.hero h1{font-size:38px;margin:0 0 10px}
-.hero p{color:#ccc}
-.search{padding:13px;width:100%;max-width:420px;border:0;border-radius:8px;margin-top:15px;font-size:16px}
-main{padding:25px 6%}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
-.categories button{background:#242538;color:white;border:0;padding:10px 17px;border-radius:20px;cursor:pointer}
-.categories button.active{background:#7758ed}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
-.game{background:#1c1e2d;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
-.game:hover{transform:translateY(-5px)}
-.thumb{height:125px;display:grid;place-items:center;font-size:55px;background:linear-gradient(135deg,#4432a0,#171c39)}
-.game h3{margin:12px 12px 5px}
-.game p{margin:5px 12px 15px;color:#aaa;font-size:13px}
-#player{display:none;background:#1c1e2d;padding:25px;border-radius:12px;margin-top:25px;text-align:center}
-#player button{background:#7958ef;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin:6px}
-#gameArea{margin:20px auto;max-width:500px;min-height:130px;background:#10111b;padding:20px;border-radius:10px}
-footer{text-align:center;color:#777;padding:35px}
+:root{color-scheme:dark;--bg:#0b0d16;--panel:#141827;--panel2:#1b2133;--muted:#9ca7bd;--line:#293149;--purple:#8b72ff;--cyan:#46d9e8}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29224b 0%,#101321 42%,#0b0d16 78%);color:#f5f6ff;font-family:Inter,Arial,sans-serif;min-height:100vh}
+header{height:76px;padding:0 max(5%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ffffff12;background:#0d101bdc;backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:950;color:#fff;letter-spacing:1.5px}.logo span{color:var(--purple)}
+nav{display:flex;gap:24px}nav a{color:#b9c1d4;text-decoration:none;font-size:14px;font-weight:700}nav a:hover{color:#fff}
+.hero{max-width:1180px;margin:auto;padding:64px 24px 46px;position:relative}
+.hero:after{content:"";position:absolute;right:8%;top:40px;width:220px;height:180px;background:radial-gradient(circle,#7658ff35,transparent 68%);pointer-events:none}
+.eyebrow{color:#a99aff;font-size:11px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.02;letter-spacing:-2px;margin:0;max-width:700px}.hero h1 span{color:#a18aff}
+.hero p{color:#aeb8cd;font-size:16px;line-height:1.6;max-width:520px;margin:18px 0 22px}
+.search-wrap{position:relative;max-width:470px}.search{width:100%;padding:15px 18px 15px 44px;border:1px solid #343b55;border-radius:12px;background:#151a2a;color:#fff;font-size:15px;outline:none}.search:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b72ff22}.search-wrap:before{content:"⌕";position:absolute;left:16px;top:7px;font-size:25px;color:#9ca7bd}
+main{max-width:1180px;margin:auto;padding:8px 24px 55px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:8px 0 20px}.section-head h2{font-size:22px;margin:0;letter-spacing:-.4px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}.categories button{background:#151a2a;color:#b9c1d4;border:1px solid #2a3147;padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:700;font-size:13px;transition:.18s}.categories button:hover{border-color:#8170d8;color:white}.categories button.active{background:#7760df;border-color:#8875f3;color:white;box-shadow:0 5px 18px #7758ed35}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:17px}
+.game{background:linear-gradient(160deg,#1a2031,#121725);border:1px solid #ffffff12;border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative}
+.game:hover{transform:translateY(-5px);border-color:#8b72ff88;box-shadow:0 14px 35px #0005}
+.thumb{height:145px;display:grid;place-items:center;font-size:59px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#5140a4,#22264c 55%,#171c30)}
+.game:nth-child(2) .thumb{background:radial-gradient(circle at 50% 45%,#267e93,#203b59 55%,#172033)}
+.game:nth-child(3) .thumb{background:radial-gradient(circle at 50% 45%,#9a4e86,#4b2b63 55%,#1d1d35)}
+.game:nth-child(4) .thumb{background:radial-gradient(circle at 50% 45%,#386c9d,#26365f 55%,#171d32)}
+.game:nth-child(5) .thumb{background:radial-gradient(circle at 50% 45%,#8b3d9b,#40245f 55%,#17172d)}
+.thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,transparent 35%,#ffffff0c 50%,transparent 65%);pointer-events:none}
+.game h3{margin:15px 15px 5px;font-size:16px;letter-spacing:.2px}.game p{margin:0 15px 16px;color:#9ca7bd;font-size:12px;line-height:1.5}
+#player{display:none;background:linear-gradient(145deg,#171d2d,#101522);border:1px solid #ffffff18;padding:22px;border-radius:17px;margin:30px 0 10px;text-align:center;box-shadow:0 18px 55px #0005}
+.player-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:900px;margin:0 auto 12px}.player-top h2{margin:0;font-size:22px;text-align:left}
+.player-actions{display:flex;gap:8px;flex-wrap:wrap}
+#player button{background:#7861e8;color:white;border:1px solid #9b89ff55;padding:10px 15px;border-radius:9px;cursor:pointer;font-weight:800;font-size:13px;transition:.15s}
+#player button:hover{filter:brightness(1.14);transform:translateY(-1px)}
+#player button.secondary{background:#242b40;border-color:#ffffff1a;color:#e4e8f5}
+#gameArea{margin:16px auto 12px;max-width:900px;min-height:190px;background:#0b1020;padding:22px;border:1px solid #ffffff14;border-radius:13px;overflow:hidden}
+#gameArea canvas{display:block;margin:12px auto;max-width:100%;height:auto}
+#player:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;padding:24px;border:0;border-radius:0;background:#090c16;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+#player:fullscreen #gameArea{width:min(1100px,96vw);max-width:1100px;min-height:220px}
+#player:fullscreen #gameArea canvas{max-width:min(900px,90vw);max-height:70vh}
+footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #ffffff0d;font-size:12px}
+@media(max-width:600px){header{height:auto;padding:16px 20px}.logo{font-size:19px}nav{gap:14px}.hero{padding:48px 20px 34px}main{padding:8px 20px 40px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.thumb{height:112px;font-size:48px}.game h3{font-size:14px;margin:12px 11px 5px}.game p{margin:0 11px 13px;font-size:11px}#player{padding:14px}.player-top h2{font-size:18px}#gameArea{padding:12px}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">🟪 PIXEL DASH</div>
+<div class="logo">PIXEL<span> DASH</span></div>
 <nav><a href="#">Home</a><a href="#games">Games</a></nav>
 </header>
 <section class="hero">
-<h1>PLAY. COMPETE. REPEAT.</h1>
-<p>Your next favourite game is just one click away.</p>
-<input class="search" id="search" placeholder="🔍 Search games..." oninput="filterGames()">
+<div class="eyebrow">THE ARCADE IS OPEN</div>
+<h1>READY. SET.<br><span>PLAY.</span></h1>
+<p>Quick games, big challenges. Pick a game, beat your best score and come back for another round.</p>
+<div class="search-wrap"><input class="search" id="search" placeholder="Search the games..." oninput="filterGames()"></div>
 </section>
 <main id="games">
-<h2>🔥 Popular Games</h2>
+<div class="section-head"><div><h2>Explore the arcade</h2><p>Choose a game and jump straight in.</p></div></div>
 <div class="categories">
 <button class="active" onclick="category('All',this)">All Games</button>
 <button onclick="category('Arcade',this)">Arcade</button>
@@ -70,9 +87,8 @@ footer{text-align:center;color:#777;padding:35px}
 </div>
 </div>
 <div id="player">
-<h2 id="gameTitle">Game</h2>
+<div class="player-top"><h2 id="gameTitle">Game</h2><div class="player-actions"><button class="secondary" onclick="toggleFullscreen()" id="fullscreenBtn">⛶ Fullscreen</button><button class="secondary" onclick="closeGame()">← Back to games</button></div></div>
 <div id="gameArea"></div>
-<button onclick="closeGame()">Back to Games</button>
 </div>
 </main>
 <footer>© 2026 PIXEL DASH · Made for gamers 🎮</footer>
@@ -91,9 +107,20 @@ b.classList.add('active');
 filterGames();
 }
 function closeGame(){
+if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
 document.getElementById('player').style.display='none';
 document.getElementById('games').scrollIntoView();
 }
+function toggleFullscreen(){
+const player=document.getElementById('player');
+if(!document.fullscreenElement){
+if(player.requestFullscreen){player.requestFullscreen().catch(()=>{});}
+}else{document.exitFullscreen().catch(()=>{});}
+}
+document.addEventListener('fullscreenchange',()=>{
+const b=document.getElementById('fullscreenBtn');
+if(b)b.innerText=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';
+});
 function play(g){
 let area=document.getElementById('gameArea');
 let title=document.getElementById('gameTitle');
