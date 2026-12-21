@@ -438,7 +438,7 @@ const $=id=>document.getElementById(id),cake=$('bigCake'),stage=$('cakeStage');
 let audio=null;
 function sound(freq=500,dur=.07,type='sine'){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur);}catch(e){}}
 function fmt(n){if(!Number.isFinite(n))return '∞';if(n<1000)return Math.floor(n).toLocaleString('en-GB');const units=['K','Million','Billion','Trillion','Quadrillion','Quintillion','Sextillion'];let x=n,u=-1;while(x>=1000&&u<units.length-1){x/=1000;u++;}return x.toFixed(x<10?2:1)+' '+units[u];}
-function cps(){let v=defs.reduce((a,d,i)=>a+owned[i]*d[3],0)*mult*(1+prestige*.02);if(buffType==='frenzy'&&performance.now()<buffUntil)v*=7;return v;}
+function cps(){let v=defs.reduce((a,d,i)=>a+owned[i]*d[3],0)*mult*(1+prestige*.02)*(1+achievements.length*.02);if(buffType==='frenzy'&&performance.now()<buffUntil)v*=7;return v;}
 function clickValue(){return clickPower*(buffType==='click'&&performance.now()<buffUntil?777:1);}
 function save(){localStorage.setItem('pdCakeSave',JSON.stringify({cakes,lifetime,owned,mult,clickPower,prestige,upgrades:unlocked,achievements,muted}));}
 function toast(t){const el=$('cakeToast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);}
