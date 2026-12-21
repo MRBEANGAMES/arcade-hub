@@ -104,14 +104,30 @@ footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #f
 .shop[hidden]{display:none!important}
 .shop:not([hidden]){animation:shopPop .18s ease-out}
 @keyframes shopPop{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+
+/* Arcade hero artwork and winter snowfall */
+.hero{min-height:390px;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.hero-art{position:absolute;z-index:-1;right:5%;top:35px;width:340px;height:285px;opacity:.9;pointer-events:none}
+.hero-art .cabinet{position:absolute;right:45px;top:5px;width:178px;height:245px;border:3px solid #7770ff;border-radius:18px 18px 12px 12px;background:linear-gradient(145deg,#28234c,#11182d);box-shadow:0 0 35px #7658ff55,inset 0 0 22px #ffffff0b;transform:rotate(5deg)}
+.hero-art .cabinet:before{content:"";position:absolute;left:15px;right:15px;top:18px;height:116px;border:3px solid #4eeaff;border-radius:8px;background:radial-gradient(circle at 50% 55%,#ff54d5 0 5%,transparent 6%),linear-gradient(135deg,#172c55,#24134b 60%,#10182b);box-shadow:0 0 20px #4eeaff66}
+.hero-art .cabinet:after{content:"";position:absolute;left:23px;right:23px;bottom:20px;height:48px;border-radius:8px;background:radial-gradient(circle at 27% 50%,#ff5dcb 0 7px,transparent 8px),radial-gradient(circle at 72% 50%,#45eaff 0 7px,transparent 8px),linear-gradient(90deg,#252e50,#151b30)}
+.hero-art .pixel{position:absolute;width:30px;height:30px;background:#a17aff;box-shadow:0 0 22px #9c65ff;transform:rotate(15deg);top:55px;left:18px}
+.hero-art .pixel.two{width:17px;height:17px;background:#4deaff;top:185px;left:8px}
+.hero-art .pixel.three{width:12px;height:12px;background:#ff55c9;top:28px;right:12px}
+.hero-art .floor-glow{position:absolute;right:0;bottom:3px;width:300px;height:30px;background:radial-gradient(ellipse,#7054ff66,transparent 70%);filter:blur(8px)}
+.snow-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+.snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:10px;text-shadow:0 0 7px #b9dcff;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+@media(max-width:700px){.hero-art{right:-25px;top:65px;transform:scale(.72);transform-origin:top right;opacity:.35}.hero{min-height:360px}.hero h1,.hero p,.hero .eyebrow,.search-wrap{position:relative;z-index:1}}
+
 </style>
 </head>
-<body>
+<body>\n<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 <header>
 <div class="logo">PIXEL<span> DASH</span></div>
 <nav><a href="#">Home</a><a href="#games">Games</a></nav>
 </header>
-<section class="hero">
+<section class="hero">\n<div class="hero-art" aria-hidden="true"><div class="floor-glow"></div><div class="cabinet"></div><i class="pixel"></i><i class="pixel two"></i><i class="pixel three"></i></div>
 <div class="eyebrow">THE ARCADE IS OPEN</div>
 <h1>READY. SET.<br><span>PLAY.</span></h1>
 <p>Quick games, big challenges. Pick a game, beat your best score and come back for another round.</p>
@@ -228,6 +244,24 @@ neonCleanup=()=>{cancelAnimationFrame(raf);document.removeEventListener('keydown
 }
 document.getElementById('player').scrollIntoView({behavior:'smooth'});
 }
+
+/* Light snowfall across the page only; no other seasonal decorations */
+(function(){
+ const layer=document.getElementById('snowLayer');
+ for(let i=0;i<65;i++){
+  const flake=document.createElement('span');
+  flake.className='snowflake';
+  flake.textContent=i%5===0?'✦':'•';
+  flake.style.left=(Math.random()*100)+'%';
+  flake.style.fontSize=(4+Math.random()*8)+'px';
+  flake.style.opacity=(.25+Math.random()*.6).toFixed(2);
+  flake.style.setProperty('--drift',(-35+Math.random()*70)+'px');
+  flake.style.animationDuration=(8+Math.random()*13)+'s';
+  flake.style.animationDelay=(-Math.random()*20)+'s';
+  layer.appendChild(flake);
+ }
+})();
+
 </script>
 </body>
 </html>
