@@ -206,6 +206,32 @@ main{padding-top:4px}.section-head{margin:14px 0 22px}.section-head h2{font-size
 }
 @media(min-width:701px){.hero{width:calc(100% - 48px)}}
 
+
+/* Reaction Rush — premium reflex arena */
+.reaction-arena{position:relative;isolation:isolate;max-width:760px;margin:10px auto;padding:clamp(18px,4vw,34px);overflow:hidden;border:1px solid #6d65c966;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#29265b 0,#151b36 48%,#0b1224 100%);box-shadow:0 18px 55px #0008,inset 0 0 45px #7663ff18}
+.reaction-arena:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#7e8bff12 1px,transparent 1px),linear-gradient(90deg,#7e8bff12 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.reaction-arena:after{content:"";position:absolute;z-index:-1;width:330px;height:330px;left:50%;top:48%;transform:translate(-50%,-50%);border:1px solid #8c7bff22;border-radius:50%;box-shadow:0 0 0 22px #8c7bff0a,0 0 0 48px #8c7bff08,0 0 55px #7658ff22}
+.reaction-head{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:570px;margin:0 auto 18px;text-align:left}
+.reaction-kicker{color:#9e91ff;font-size:10px;font-weight:1000;letter-spacing:2.4px}
+.reaction-sub{margin:6px 0 0;color:#b9c5df;font-size:13px;line-height:1.5}
+.reaction-live{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #ffffff20;border-radius:30px;background:#0c1428;color:#c9d6f3;font-size:9px;font-weight:900;letter-spacing:1.2px;white-space:nowrap}
+.reaction-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#9d8cff;box-shadow:0 0 10px #9d8cff}
+.reaction-pad{position:relative;display:grid;place-items:center;min-height:190px;max-width:570px;margin:0 auto 17px;padding:25px 15px;border-radius:18px;border:2px solid #7770c9;background:radial-gradient(circle at 50% 35%,#414078,#25264e 58%,#171d3a);color:#f7f7ff;font-size:clamp(26px,5vw,43px);font-weight:1000;letter-spacing:2px;cursor:pointer;user-select:none;overflow:hidden;text-shadow:0 3px 15px #0008;box-shadow:inset 0 0 30px #a99aff16,0 10px 28px #0005;transition:background .18s,border-color .18s,box-shadow .18s,transform .12s}
+.reaction-pad:before{content:"";position:absolute;inset:10px;border:1px solid #ffffff24;border-radius:12px;pointer-events:none}
+.reaction-pad:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05;pointer-events:none}
+.reaction-pad.waiting{background:radial-gradient(circle at 50% 35%,#b84b71,#702b54 58%,#321d43);border-color:#ff83ad;box-shadow:inset 0 0 35px #ff6b9e33,0 0 30px #ff3e8955}
+.reaction-pad.go{background:radial-gradient(circle at 50% 35%,#42ffae,#087b57 62%,#064333);border-color:#aaffd5;box-shadow:inset 0 0 40px #d7ffeb55,0 0 45px #00ff9c88;transform:scale(1.012);color:#fff}
+.reaction-pad.early{background:radial-gradient(circle at 50% 35%,#e35a73,#7c254b 65%,#35172f);border-color:#ff9cae;box-shadow:0 0 30px #ff426455}
+.reaction-pad.done{background:radial-gradient(circle at 50% 35%,#327e88,#174a57 65%,#102b3b);border-color:#83f4f2;box-shadow:0 0 30px #46d9e866}
+.reaction-actions{display:flex;justify-content:center}
+#reactionStart{min-width:190px;padding:14px 24px!important;border-radius:11px!important;background:linear-gradient(100deg,#7459e9,#a24fe0)!important;border:1px solid #c7aaff!important;box-shadow:0 7px 22px #8655ff55;font-size:13px!important;letter-spacing:1.2px}
+#reactionStart:disabled{filter:saturate(.55);opacity:.8}
+.reaction-result{margin:19px 0 0!important;color:#f2f2ff;font-size:clamp(20px,3vw,28px)!important;letter-spacing:.3px}
+.reaction-foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.reaction-stat{min-width:150px;padding:11px 16px;border:1px solid #ffffff1c;border-radius:10px;background:#0d1528;color:#aebbd7;font-size:11px;font-weight:800;letter-spacing:.6px}
+.reaction-stat b{display:block;margin-top:5px;color:#fff;font-size:16px;letter-spacing:0}
+@media(max-width:600px){.reaction-arena{padding:15px 11px;border-radius:14px}.reaction-pad{min-height:155px}.reaction-head{align-items:flex-start}.reaction-live{font-size:8px;padding:7px}.reaction-stat{min-width:125px;flex:1}}
+
 </style>
 </head>
 <body>
@@ -255,10 +281,10 @@ if(neonCleanup){neonCleanup();neonCleanup=null;}
 const area=document.getElementById('gameArea'),title=document.getElementById('gameTitle');document.getElementById('player').style.display='block';
 if(g==='reaction'){
 title.innerText='⚡ Reaction Rush';
-area.innerHTML='<div class="game-controls"><p>Wait for the panel to turn green, then click the big button as fast as you can. Click too early and you will false-start!</p><div id="reactionPad" class="reaction-pad">READY?</div><button id="reactionStart">START ROUND</button><h2 id="reactionResult">Can you get under 250 ms?</h2><p id="reactionBest">Personal best: --</p></div>';
+area.innerHTML='<div class="reaction-arena"><div class="reaction-head"><div><div class="reaction-kicker">REFLEX TRAINING / 01</div><p class="reaction-sub">Wait for the green signal. Then react as fast as you can.</p></div><span class="reaction-live">LIVE TEST</span></div><div id="reactionPad" class="reaction-pad">READY?</div><div class="reaction-actions"><button id="reactionStart">▶ START ROUND</button></div><h2 id="reactionResult" class="reaction-result">Can you beat 250 ms?</h2><div class="reaction-foot"><div class="reaction-stat">PERSONAL BEST<b id="reactionBest">--</b></div><div class="reaction-stat">TARGET TIME<b>250 ms</b></div></div></div>';
 let timer=null,ready=false,started=0,record=Number(localStorage.getItem('pdReactionBest')||0),round=false;
 const pad=document.getElementById('reactionPad'),btn=document.getElementById('reactionStart'),result=document.getElementById('reactionResult'),best=document.getElementById('reactionBest');
-best.innerText='Personal best: '+(record?record+' ms':'--');
+best.innerText=record?record+' ms':'--';
 function reset(){clearTimeout(timer);ready=false;round=false;pad.className='reaction-pad';pad.innerText='READY?';btn.disabled=false;btn.innerText='START ROUND';}
 btn.addEventListener('click',e=>{e.stopPropagation();reset();round=true;btn.disabled=true;btn.innerText='WAIT FOR GREEN';pad.className='reaction-pad waiting';pad.innerText='WAIT...';result.innerText='Keep your finger ready!';timer=setTimeout(()=>{ready=true;started=performance.now();pad.className='reaction-pad go';pad.innerText='CLICK NOW!';},1300+Math.random()*3500);});
 pad.addEventListener('click',()=>{if(!round)return;if(!ready){clearTimeout(timer);round=false;pad.className='reaction-pad early';pad.innerText='TOO EARLY!';result.innerText='False start! Wait until it turns green.';btn.disabled=false;btn.innerText='TRY AGAIN';return;}const ms=Math.round(performance.now()-started);ready=false;round=false;pad.className='reaction-pad done';pad.innerText=ms+' ms';result.innerText=ms<200?'INSANE REFLEXES!':ms<280?'Great reaction!': 'Good try — can you beat it?';if(!record||ms<record){record=ms;localStorage.setItem('pdReactionBest',ms);best.innerText='Personal best: '+ms+' ms';}btn.disabled=false;btn.innerText='PLAY AGAIN';});
