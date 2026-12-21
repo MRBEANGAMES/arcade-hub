@@ -43,6 +43,26 @@ main{max-width:1180px;margin:auto;padding:8px 24px 55px}
 #player:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;padding:24px;border:0;border-radius:0;background:#090c16;display:flex;flex-direction:column;justify-content:center;overflow:auto}
 #player:fullscreen #gameArea{width:min(1100px,96vw);max-width:1100px;min-height:220px}
 #player:fullscreen #gameArea canvas{max-width:min(900px,90vw);max-height:70vh}
+
+/* Hand-built illustrated covers */
+.thumb{height:170px}
+.art-reaction{background:radial-gradient(circle at 50% 48%,#422d83 0,#201c49 45%,#11172b 100%)}
+.art-ring{position:absolute;width:112px;height:112px;border:3px solid #8c7bff;border-radius:50%;box-shadow:0 0 22px #8068ff99,inset 0 0 22px #8068ff55}
+.art-ring:before,.art-ring:after{content:"";position:absolute;border:1px solid #b4a7ff88;border-radius:50%;inset:12px}
+.art-ring:after{inset:27px;border-color:#4fe6ff99}
+.art-bolt{position:absolute;font-size:100px;font-weight:900;color:#fff;text-shadow:0 0 12px #a99aff,0 0 34px #7d5cff;transform:rotate(8deg);z-index:1}
+.art-label{position:absolute;left:15px;bottom:12px;font-size:9px;font-weight:900;letter-spacing:2px;color:#d4ceff;z-index:2}
+.art-neon{background:linear-gradient(160deg,#151b3b,#301653 58%,#11172b)}
+.art-grid{position:absolute;inset:45% -20% -35%;background-image:linear-gradient(#36eaff66 1px,transparent 1px),linear-gradient(90deg,#36eaff66 1px,transparent 1px);background-size:27px 20px;transform:perspective(100px) rotateX(28deg);box-shadow:0 -10px 30px #00dfff22}
+.art-cube{position:absolute;left:39%;top:35%;width:48px;height:48px;background:linear-gradient(135deg,#c5a5ff,#7048ff);border:3px solid #fff;box-shadow:0 0 15px #a45cff,0 0 35px #8d42ff;transform:rotate(12deg);z-index:1}
+.art-spike{position:absolute;right:22%;top:52%;width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-bottom:44px solid #ff4acb;filter:drop-shadow(0 0 8px #ff39c4);z-index:1}
+#player:fullscreen{padding:18px 3vw;gap:8px}
+#player:fullscreen .player-top{width:100%;max-width:1400px;margin:0 auto}
+#player:fullscreen #gameArea{flex:1;width:100%;max-width:none;min-height:0;margin:0 auto;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#player:fullscreen #gameArea canvas{width:min(1400px,96vw)!important;max-width:96vw!important;max-height:76vh;height:auto!important;image-rendering:pixelated}
+#player:fullscreen #gameArea p{font-size:clamp(14px,1.5vw,20px)}
+@media(max-width:600px){.thumb{height:125px}}
+
 footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #ffffff0d;font-size:12px}
 @media(max-width:600px){header{height:auto;padding:16px 20px}.logo{font-size:19px}nav{gap:14px}.hero{padding:48px 20px 34px}main{padding:8px 20px 40px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.thumb{height:112px;font-size:48px}.game h3{font-size:14px;margin:12px 11px 5px}.game p{margin:0 11px 13px;font-size:11px}#player{padding:14px}.player-top h2{font-size:18px}#gameArea{padding:12px}}
 </style>
@@ -63,27 +83,15 @@ footer{text-align:center;color:#68738a;padding:28px 20px;border-top:1px solid #f
 <div class="categories">
 <button class="active" onclick="category('All',this)">All Games</button>
 <button onclick="category('Arcade',this)">Arcade</button>
-<button onclick="category('Puzzle',this)">Puzzle</button>
-<button onclick="category('Action',this)">Action</button>
 </div>
 <div class="games">
 <div class="game" data-category="Arcade" data-name="Reaction Rush" onclick="play('reaction')">
-<div class="thumb">⚡</div><h3>Reaction Rush</h3><p>Arcade · Test your speed</p>
+<div class="thumb art-reaction"><span class="art-ring"></span><span class="art-bolt">ϟ</span><span class="art-label">REACTION / 01</span></div>
+<h3>REACTION RUSH</h3><p>Arcade · Test your reflexes</p>
 </div>
-<div class="game" data-category="Puzzle" data-name="Number Guess" onclick="play('guess')">
-<div class="thumb">🔢</div><h3>Number Guess</h3><p>Puzzle · Find the number</p>
-</div>
-<div class="game" data-category="Arcade" data-name="Click Frenzy" onclick="play('click')">
-<div class="thumb">🎯</div><h3>Click Frenzy</h3><p>Arcade · Beat the timer</p>
-</div>
-<div class="game" data-category="Action" data-name="Space Defender" onclick="play('space')">
-<div class="thumb">🚀</div><h3>Space Defender</h3><p>Action · Defend the galaxy</p>
-  </div>
-  <div class="game" data-category="Arcade" data-name="Neon Dash" onclick="play('neon')">
-<div class="thumb">⚡</div>
-<h3>NEON DASH</h3>
-<p>Arcade · Jump, dodge and survive!</p>
-</div>
+<div class="game" data-category="Arcade" data-name="Neon Dash" onclick="play('neon')">
+<div class="thumb art-neon"><span class="art-grid"></span><span class="art-cube"></span><span class="art-spike"></span><span class="art-label">NEON RUN / 02</span></div>
+<h3>NEON DASH</h3><p>Arcade · Jump, dodge and survive</p>
 </div>
 </div>
 <div id="player">
@@ -144,48 +152,13 @@ area.onclick=null;
 },1000+Math.random()*3000);
 };
 }
-if(g==='guess'){
-title.innerText='🔢 Number Guess';
-let n=Math.floor(Math.random()*20)+1;
-area.innerHTML='<p>Guess a number between 1 and 20!</p><input id="guessInput" type="number"><button id="guessBtn">Guess</button><p id="result"></p>';
-document.getElementById('guessBtn').onclick=()=>{
-let v=Number(document.getElementById('guessInput').value);
-document.getElementById('result').innerText=v===n?'🎉 Correct!':v<n?'Too low!':'Too high!';
-};
-}
-if(g==='click'){
-title.innerText='🎯 Click Frenzy';
-area.innerHTML='<p>Click as many times as possible in 10 seconds!</p><button id="hit">Start</button><p id="result">Score: 0</p>';
-let score=0,playing=false;
-document.getElementById('hit').onclick=()=>{
-if(!playing){
-score=0;playing=true;
-let end=Date.now()+10000;
-document.getElementById('hit').innerText='CLICK!';
-let timer=setInterval(()=>{
-if(Date.now()>=end){clearInterval(timer);playing=false;document.getElementById('hit').innerText='Play Again';}
-},100);
-}else{score++;}
-document.getElementById('result').innerText='Score: '+score;
-};
-}
-if(g==='space'){
-title.innerText='🚀 Space Defender';
-area.innerHTML='<p>Blast the aliens!</p><button id="blast">🚀 BLAST!</button><p id="result">Aliens defeated: 0</p>';
-let score=0;
-document.getElementById('blast').onclick=()=>{
-score++;
-document.getElementById('result').innerText='Aliens defeated: '+score+' 👾';
-};
-}
-  
 if(g==='neon'){
 title.innerText='⚡ NEON DASH';
 
 area.innerHTML=`
 <p>Jump over the spikes! SPACE, UP or tap to jump.</p>
 <canvas id="neonCanvas" width="460" height="220"
-style="width:100%;max-width:460px;background:#101020;border-radius:10px;touch-action:pan-y"></canvas>
+style="width:100%;max-width:700px;background:#101020;border-radius:10px;touch-action:pan-y"></canvas>
 <h3 id="neonScore">Score: 0</h3>
 <button id="neonRestart">RESTART</button>
 `;
