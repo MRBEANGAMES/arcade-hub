@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXEL DASH - Free Online Games</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:white;font-family:Arial,sans-serif}
+header{background:#191a28;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:900;color:#8d72ff;letter-spacing:1px}
+nav a{color:#ddd;text-decoration:none;margin:0 10px}
+.hero{padding:45px 6%;background:linear-gradient(110deg,#30205c,#15182d)}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{color:#ccc}
+.search{padding:13px;width:100%;max-width:420px;border:0;border-radius:8px;margin-top:15px;font-size:16px}
+main{padding:25px 6%}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{background:#242538;color:white;border:0;padding:10px 17px;border-radius:20px;cursor:pointer}
+.categories button.active{background:#7758ed}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.game{background:#1c1e2d;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
+.game:hover{transform:translateY(-5px)}
+.thumb{height:125px;display:grid;place-items:center;font-size:55px;background:linear-gradient(135deg,#4432a0,#171c39)}
+.game h3{margin:12px 12px 5px}
+.game p{margin:5px 12px 15px;color:#aaa;font-size:13px}
+#player{display:none;background:#1c1e2d;padding:25px;border-radius:12px;margin-top:25px;text-align:center}
+#player button{background:#7958ef;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin:6px}
+#gameArea{margin:20px auto;max-width:500px;min-height:130px;background:#10111b;padding:20px;border-radius:10px}
+footer{text-align:center;color:#777;padding:35px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🟪 PIXEL DASH</div>
+<nav><a href="#">Home</a><a href="#games">Games</a></nav>
+</header>
+<section class="hero">
+<h1>PLAY. COMPETE. REPEAT.</h1>
+<p>Your next favourite game is just one click away.</p>
+<input class="search" id="search" placeholder="🔍 Search games..." oninput="filterGames()">
+</section>
+<main id="games">
+<h2>🔥 Popular Games</h2>
+<div class="categories">
+<button class="active" onclick="category('All',this)">All Games</button>
+<button onclick="category('Arcade',this)">Arcade</button>
+<button onclick="category('Puzzle',this)">Puzzle</button>
+<button onclick="category('Action',this)">Action</button>
+</div>
+<div class="games">
+<div class="game" data-category="Arcade" data-name="Reaction Rush" onclick="play('reaction')">
+<div class="thumb">⚡</div><h3>Reaction Rush</h3><p>Arcade · Test your speed</p>
+</div>
+<div class="game" data-category="Puzzle" data-name="Number Guess" onclick="play('guess')">
+<div class="thumb">🔢</div><h3>Number Guess</h3><p>Puzzle · Find the number</p>
+</div>
+<div class="game" data-category="Arcade" data-name="Click Frenzy" onclick="play('click')">
+<div class="thumb">🎯</div><h3>Click Frenzy</h3><p>Arcade · Beat the timer</p>
+</div>
+<div class="game" data-category="Action" data-name="Space Defender" onclick="play('space')">
+<div class="thumb">🚀</div><h3>Space Defender</h3><p>Action · Defend the galaxy</p>
+</div>
+</div>
+<div id="player">
+<h2 id="gameTitle">Game</h2>
+<div id="gameArea"></div>
+<button onclick="closeGame()">Back to Games</button>
+</div>
+</main>
+<footer>© 2026 PIXEL DASH · Made for gamers 🎮</footer>
+<script>
+let currentCategory='All';
+function filterGames(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.game').forEach(g=>{
+g.style.display=(g.dataset.name.toLowerCase().includes(q)&&(currentCategory==='All'||g.dataset.category===currentCategory))?'block':'none';
+});
+}
+function category(c,b){
+currentCategory=c;
+document.querySelectorAll('.categories button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+filterGames();
+}
+function closeGame(){
+document.getElementById('player').style.display='none';
+document.getElementById('games').scrollIntoView();
+}
+function play(g){
+let area=document.getElementById('gameArea');
+let title=document.getElementById('gameTitle');
+document.getElementById('player').style.display='block';
+if(g==='reaction'){
+title.innerText='⚡ Reaction Rush';
+area.innerHTML='<p>Click start. Wait for green, then click quickly!</p><button id="start">Start</button><p id="result">Your time appears here.</p>';
+document.getElementById('start').onclick=()=>{
+let start=document.getElementById('start');
+start.disabled=true;
+area.style.background='#9a2929';
+document.getElementById('result').innerText='Wait for green...';
+setTimeout(()=>{
+area.style.background='#168a48';
+let time=Date.now();
+document.getElementById('result').innerText='CLICK NOW!';
+area.onclick=()=>{
+document.getElementById('result').innerText='Reaction time: '+(Date.now()-time)+' ms!';
+area.onclick=null;
+};
+},1000+Math.random()*3000);
+};
+}
+if(g==='guess'){
+title.innerText='🔢 Number Guess';
+let n=Math.floor(Math.random()*20)+1;
+area.innerHTML='<p>Guess a number between 1 and 20!</p><input id="guessInput" type="number"><button id="guessBtn">Guess</button><p id="result"></p>';
+document.getElementById('guessBtn').onclick=()=>{
+let v=Number(document.getElementById('guessInput').value);
+document.getElementById('result').innerText=v===n?'🎉 Correct!':v<n?'Too low!':'Too high!';
+};
+}
+if(g==='click'){
+title.innerText='🎯 Click Frenzy';
+area.innerHTML='<p>Click as many times as possible in 10 seconds!</p><button id="hit">Start</button><p id="result">Score: 0</p>';
+let score=0,playing=false;
+document.getElementById('hit').onclick=()=>{
+if(!playing){
+score=0;playing=true;
+let end=Date.now()+10000;
+document.getElementById('hit').innerText='CLICK!';
+let timer=setInterval(()=>{
+if(Date.now()>=end){clearInterval(timer);playing=false;document.getElementById('hit').innerText='Play Again';}
+},100);
+}else{score++;}
+document.getElementById('result').innerText='Score: '+score;
+};
+}
+if(g==='space'){
+title.innerText='🚀 Space Defender';
+area.innerHTML='<p>Blast the aliens!</p><button id="blast">🚀 BLAST!</button><p id="result">Aliens defeated: 0</p>';
+let score=0;
+document.getElementById('blast').onclick=()=>{
+score++;
+document.getElementById('result').innerText='Aliens defeated: '+score+' 👾';
+};
+}
+document.getElementById('player').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
