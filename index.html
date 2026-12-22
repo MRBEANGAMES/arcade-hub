@@ -653,6 +653,7 @@ cash=150;banked=0;owned=[];belt=[];say('Rebirth complete! You have started a fre
 };
 spawn();spawn();spawn();render();
 spawnTimer=setInterval(()=>{if(belt.length<5)spawn();},4200);
+const beltMoveTimer=setInterval(()=>{const beltNode=$('animalBelt');if(!beltNode||beltNode.matches(':hover')||beltNode.scrollWidth<=beltNode.clientWidth)return;beltNode.scrollLeft+=1.25;if(beltNode.scrollLeft+ beltNode.clientWidth>=beltNode.scrollWidth-2)beltNode.scrollLeft=0;},35);
 tickTimer=setInterval(()=>{
 if(!alive)return;
 banked+=income();
@@ -660,7 +661,7 @@ if(locked&&Date.now()>=lockEnd){locked=false;$('animalLock').textContent='🔒 L
 renderHud();
 },1000);
 weatherTimer=setInterval(()=>{weather=['Sunny','Nightfall','Storm'][Math.floor(Math.random()*3)];say('Weather event: '+weather+'!');renderHud();},30000);
-animalCleanup=()=>{alive=false;clearInterval(spawnTimer);clearInterval(tickTimer);clearInterval(weatherTimer);save();};
+animalCleanup=()=>{alive=false;clearInterval(spawnTimer);clearInterval(tickTimer);clearInterval(weatherTimer);clearInterval(beltMoveTimer);save();};
 }
 function startSubway(area){
 if(!window.THREE){area.innerHTML='<h2>3D engine did not load</h2><p>Refresh and try again.</p>';return;}
