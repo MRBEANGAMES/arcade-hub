@@ -341,6 +341,16 @@ body.game-mode .gd-shell{width:100%;max-width:none}
 @keyframes animalFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
 @keyframes animalBeltBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(max-width:700px){.animal-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.animal-layout{grid-template-columns:1fr}.animal-topline{align-items:flex-start;flex-direction:column}.animal-pen{grid-template-columns:repeat(4,minmax(0,1fr))}.animal-slot{min-height:100px}.animal-card{flex-basis:136px}}
+
+/* Hide the blinking text insertion caret after selecting a game. */
+body.game-mode,body.game-mode *{caret-color:transparent!important;}
+body.game-mode ::selection{background:transparent;color:inherit;}
+body.game-mode #gameArea,body.game-mode #gameArea *{user-select:none;-webkit-user-select:none;}
+.animal-card.animal-affordable{border-color:#35d68b;box-shadow:0 0 0 1px #35d68b55,0 7px 0 #0b1220;}
+.animal-card.animal-unaffordable{border-color:#ef626c;box-shadow:0 0 0 1px #ef626c44,0 7px 0 #0b1220;}
+.animal-buy.buy-green{background:linear-gradient(90deg,#20bf75,#128b59)!important;color:#fff!important;}
+.animal-buy.buy-red{background:linear-gradient(90deg,#d94d59,#a92f43)!important;color:#fff!important;opacity:1!important;filter:none!important;}
+.animal-buy.buy-red:disabled{cursor:not-allowed;}
 </style>
 <style>.art-subway{background:linear-gradient(160deg,#67d9ff,#2678c8 58%,#19365d)!important}.subway-art{font-size:94px;filter:drop-shadow(0 13px 8px #07172b99);transform:rotate(-13deg)}
 .subway-wrap{position:relative;max-width:850px;margin:auto;border-radius:16px;overflow:hidden;background:#58c7f0;border:2px solid #8deaff;box-shadow:0 16px 40px #0006}.subway-wrap canvas{width:100%;height:auto;display:block;margin:0!important;touch-action:none}
@@ -583,7 +593,7 @@ const creatures=[
 {name:'Disco Alpaca',emoji:'🦙',price:3200,rate:340,rarity:'MYTHIC',className:'mythic'},
 {name:'Sir Blobfish',emoji:'🐡',price:7500,rate:850,rarity:'SECRET',className:'secret'}
 ];
-let cash=Number(localStorage.getItem('pdAnimalCash')||150),banked=0,owned=[],belt=[],nextId=0,weather='Sunny',locked=false,lockEnd=0,alive=true,spawnTimer=null,tickTimer=null,weatherTimer=null;
+let cash=Number(localStorage.getItem('pdAnimalCash')||150),banked=0,owned=[],belt=[],nextId=0,weather='Sunny',alive=true,spawnTimer=null,tickTimer=null,weatherTimer=null;
 try{owned=JSON.parse(localStorage.getItem('pdAnimalOwned')||'[]');if(!Array.isArray(owned))owned=[];}catch(e){owned=[];}
 const money=n=>'$'+Math.floor(n).toLocaleString();
 area.innerHTML=
@@ -591,8 +601,8 @@ area.innerHTML=
 '<div class="animal-topline"><div><div class="animal-eyebrow">PIXEL DASH ORIGINAL</div><h2>🐾 STEAL AN ANIMAL</h2><p>Buy strange critters, build your collection and grow your cash.</p></div><div class="animal-rank">CRITTER TYCOON <span>★</span></div></div>'+
 '<div class="animal-hud"><div class="animal-stat"><span>YOUR CASH</span><b id="animalCash">$0</b></div><div class="animal-stat"><span>INCOME / SECOND</span><b id="animalIncome">$0</b></div><div class="animal-stat"><span>COLLECTED ANIMALS</span><b id="animalCount">0 / 8</b></div><div class="animal-stat"><span>WEATHER EVENT</span><b id="animalWeather">☀️ Sunny</b></div></div>'+
 '<section class="animal-panel animal-conveyor-panel"><div class="animal-section-head"><div><span class="animal-eyebrow">LIVE MARKET</span><h3>🛒 CRITTER CONVEYOR</h3></div><span class="animal-live"><i></i> LIVE STOCK</span></div><div class="animal-belt-frame"><div class="animal-belt-glow"></div><div id="animalBelt" class="animal-belt"></div><div class="animal-belt-rail"></div></div><p class="animal-note">Critters cruise past the shop. Grab one before it leaves the belt!</p></section>'+
-'<div class="animal-layout"><section class="animal-panel"><div class="animal-section-head"><div><span class="animal-eyebrow">YOUR COLLECTION</span><h3>🏡 YOUR CRITTER PEN</h3></div><span class="animal-capacity" id="animalCapacity">0 / 8 SLOTS</span></div><div id="animalPen" class="animal-pen"></div><div class="animal-actions"><button id="animalCollect" class="animal-primary">💵 COLLECT EARNINGS</button><button id="animalLock" class="animal-secondary">🔒 LOCK PEN</button></div><div class="animal-actions"><button id="animalFuse" class="animal-secondary">✨ FUSE MATCHING PAIR</button><button id="animalRebirth" class="animal-secondary">♻️ REBIRTH · $10K</button></div><p class="animal-note">Your critters earn cash automatically. Fusion combines two matching animals into one stronger critter.</p></section>'+
-'<section class="animal-panel animal-info-panel"><span class="animal-eyebrow">THE FIELD GUIDE</span><h3>📖 CRITTER INDEX</h3><div id="animalIndex" class="animal-index"></div><div class="animal-event"><b>🌦️ WEATHER EVENTS</b><p>Nightfall boosts shiny critter chances. Storms make conveyor stock more expensive.</p></div><div class="animal-event"><b>🛡️ PEN SECURITY</b><p>Your lock is a timed visual feature in this single-player version. No real players can raid your pen.</p></div></section></div>'+
+'<div class="animal-layout"><section class="animal-panel"><div class="animal-section-head"><div><span class="animal-eyebrow">YOUR COLLECTION</span><h3>🏡 YOUR CRITTER PEN</h3></div><span class="animal-capacity" id="animalCapacity">0 / 8 SLOTS</span></div><div id="animalPen" class="animal-pen"></div><div class="animal-actions"><button id="animalCollect" class="animal-primary">💵 COLLECT EARNINGS</button></div><div class="animal-actions"><button id="animalFuse" class="animal-secondary">✨ FUSE MATCHING PAIR</button><button id="animalRebirth" class="animal-secondary">♻️ REBIRTH · $10K</button></div><p class="animal-note">Your critters earn cash automatically. Fusion combines two matching animals into one stronger critter.</p></section>'+
+'<section class="animal-panel animal-info-panel"><span class="animal-eyebrow">THE FIELD GUIDE</span><h3>📖 CRITTER INDEX</h3><div id="animalIndex" class="animal-index"></div><div class="animal-event"><b>🌦️ WEATHER EVENTS</b><p>Nightfall boosts shiny critter chances. Storms make conveyor stock more expensive.</p></div></section></div>'+
 '<div id="animalLog" class="animal-log">Welcome to the market! Your first critter is waiting.</div>'+
 '<div class="animal-footer">STEAL AN ANIMAL · SINGLE-PLAYER ARCADE DEMO · PROGRESS SAVES ON THIS DEVICE</div></div>';
 const $=id=>area.querySelector('#'+id);
@@ -617,7 +627,7 @@ const seen=new Set(owned.map(a=>a.name));
 $('animalIndex').innerHTML=creatures.map(a=>'<div class="animal-index-item '+(seen.has(a.name)?'found':'')+'"><span>'+ (seen.has(a.name)?a.emoji:'?')+'</span><b>'+ (seen.has(a.name)?a.name:'???')+'</b><small>'+a.rarity+'</small></div>').join('');
 }
 function renderBelt(){
-$('animalBelt').innerHTML=belt.map(a=>'<article class="animal-card '+a.className+(a.shiny?' animal-shiny':'')+'" data-critter="'+a.id+'"><div class="animal-card-top"><span>'+a.rarity+'</span><span>+'+money(a.rate)+'/s</span></div><div class="animal-creature-stage"><span class="creature">'+a.emoji+'</span></div><b>'+a.name+'</b><small>PRICE '+money(a.price)+'</small><button data-buy="'+a.id+'" '+(cash<a.price||owned.length>=8?'disabled':'')+'>BUY CRITTER</button></article>').join('');
+$('animalBelt').innerHTML=belt.map(a=>{const canAfford=cash>=a.price&&owned.length<8;return '<article class="animal-card '+a.className+(a.shiny?' animal-shiny':'')+(canAfford?' animal-affordable':' animal-unaffordable')+'" data-critter="'+a.id+'"><div class="animal-card-top"><span>'+a.rarity+'</span><span>+'+money(a.rate)+'/s</span></div><div class="animal-creature-stage"><span class="creature">'+a.emoji+'</span></div><b>'+a.name+'</b><small>PRICE '+money(a.price)+'</small><button class="animal-buy '+(canAfford?'buy-green':'buy-red')+'" data-buy="'+a.id+'" '+(!canAfford?'disabled':'')+'>BUY CRITTER</button></article>';}).join('');
 $('animalBelt').querySelectorAll('[data-buy]').forEach(button=>button.onclick=()=>buy(Number(button.dataset.buy)));
 }
 function renderHud(){
@@ -639,7 +649,7 @@ say('Purchased '+a.name+'! It now earns '+money(a.rate)+' every second.');
 save();render();
 }
 $('animalCollect').onclick=()=>{const amount=banked;banked=0;cash+=amount;say(amount>0?'Collected '+money(amount)+' from your critters!':'Your earnings are already collected.');save();renderHud();};
-$('animalLock').onclick=()=>{locked=!locked;lockEnd=Date.now()+20000;$('animalLock').textContent=locked?'🔓 UNLOCK PEN':'🔒 LOCK PEN';$('animalLock').classList.toggle('animal-locked',locked);say(locked?'Your pen is locked for 20 seconds.':'Your pen is unlocked.');};
+
 $('animalFuse').onclick=()=>{
 const i=owned.findIndex((a,n)=>owned.some((b,m)=>m>n&&b.name===a.name&&!b.shiny&&!a.shiny));
 if(i<0){say('You need two matching normal critters to fuse.');return;}
@@ -657,7 +667,7 @@ const beltMoveTimer=setInterval(()=>{const beltNode=$('animalBelt');if(!beltNode
 tickTimer=setInterval(()=>{
 if(!alive)return;
 banked+=income();
-if(locked&&Date.now()>=lockEnd){locked=false;$('animalLock').textContent='🔒 LOCK PEN';$('animalLock').classList.remove('animal-locked');say('Your pen lock has expired.');}
+
 renderHud();
 },1000);
 weatherTimer=setInterval(()=>{weather=['Sunny','Nightfall','Storm'][Math.floor(Math.random()*3)];say('Weather event: '+weather+'!');renderHud();},30000);
