@@ -351,6 +351,12 @@ body.game-mode #gameArea,body.game-mode #gameArea *{user-select:none;-webkit-use
 .animal-buy.buy-green{background:linear-gradient(90deg,#20bf75,#128b59)!important;color:#fff!important;}
 .animal-buy.buy-red{background:linear-gradient(90deg,#d94d59,#a92f43)!important;color:#fff!important;opacity:1!important;filter:none!important;}
 .animal-buy.buy-red:disabled{cursor:not-allowed;}
+
+/* Global fix: stop the browser showing a blinking text caret on clickable UI. */
+html,body,body *{caret-color:transparent!important;}
+body :is(button,a,[role="button"],.game,.game *,#gameArea,#gameArea *){-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
+body :is(input,textarea,[contenteditable="true"]){caret-color:auto!important;-webkit-user-select:text!important;user-select:text!important;}
+body :is(button,a,[role="button"],.game):focus:not(:focus-visible){outline:none!important;box-shadow:none;}
 </style>
 <style>.art-subway{background:linear-gradient(160deg,#67d9ff,#2678c8 58%,#19365d)!important}.subway-art{font-size:94px;filter:drop-shadow(0 13px 8px #07172b99);transform:rotate(-13deg)}
 .subway-wrap{position:relative;max-width:850px;margin:auto;border-radius:16px;overflow:hidden;background:#58c7f0;border:2px solid #8deaff;box-shadow:0 16px 40px #0006}.subway-wrap canvas{width:100%;height:auto;display:block;margin:0!important;touch-action:none}
