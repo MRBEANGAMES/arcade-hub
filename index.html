@@ -846,7 +846,7 @@ function startArcadeGame(area,mode){
  function add(n){score+=n;scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem(bestKey,String(best));}}
  function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
  function spawnObject(){
-  if(mode==='run'||mode==='wave'||mode==='pulse'){const lane=Math.floor(rand(0,3));objects.push({type:Math.random()<.72?'obstacle':'star',x:lane,y:-50,w:mode==='pulse'?34:48,h:mode==='pulse'?42:48,lane,passed:false});}
+  if(mode==='run'||mode==='wave'||mode==='pulse'){const lane=Math.floor(rand(0,3));objects.push({type:Math.random()<.72?'obstacle':'star',x:(mode==='run'?[136,376,616][lane]:136),y:-50,w:mode==='pulse'?34:48,h:mode==='pulse'?42:48,lane,passed:false});}
   if(mode==='sky'||mode==='tower'){objects.push({type:'platform',x:rand(40,690),y:-20,w:rand(85,145),h:12});}
   if(mode==='orbit'||mode==='rocket'){objects.push({type:Math.random()<.72?'rock':'star',x:rand(35,740),y:-45,w:rand(25,48),h:rand(25,48),vx:rand(-35,35)});}
   if(mode==='drift'){objects.push({type:Math.random()<.65?'cone':'ring',x:rand(270,530),y:-35,w:34,h:34});}
@@ -866,7 +866,7 @@ function startArcadeGame(area,mode){
   const left=keyState.ArrowLeft||keyState.a||keyState.A,right=keyState.ArrowRight||keyState.d||keyState.D,up=keyState.ArrowUp||keyState.w||keyState.W,down=keyState.ArrowDown||keyState.s||keyState.S;
   if(mode==='run'){if(left)player.lane=Math.max(0,player.lane-1);if(right)player.lane=Math.min(2,player.lane+1);player.x+=(160+player.lane*240-player.x)*Math.min(1,dt*12);player.y=340;if(!player.ground){player.vy+=1450*dt;player.y+=player.vy*dt;if(player.y>=340){player.y=340;player.vy=0;player.ground=true;}}}
   if(mode==='pulse'||mode==='wave'){player.x=160;player.vy+=1500*dt;player.y+=player.vy*dt;if(player.y>=350){player.y=350;player.vy=0;player.ground=true;}}
-  if(mode==='sky'||mode==='tower'){player.vx=(right?260:left?-260:0);player.x=clamp(player.x+player.vx*dt,20,750);player.vy+=1050*dt;player.y+=player.vy*dt;if(player.vy>0){objects.forEach(o=>{if(o.type==='platform'&&player.x+28>o.x&&player.x<o.x+o.w&&player.y+28>=o.y&&player.y+28<=o.y+o.h+player.vy*dt){player.y=o.y-28;player.vy=mode==='sky'?-530:-570;player.ground=true;add(1);}});}if(player.y>460)finish('You fell!');if(player.y<140){objects.forEach(o=>{if(o.type==='platform')o.y+=220*dt;});player.y=140;add(1);}}
+  if(mode==='sky'||mode==='tower'){player.vx=(right?260:left?-260:0);player.x=clamp(player.x+player.vx*dt,20,750);player.vy+=1050*dt;player.y+=player.vy*dt;if(player.vy>0){objects.forEach(o=>{if(o.type==='platform'&&player.x+28>o.x&&player.x<o.x+o.w&&player.y+28>=o.y&&player.y+28<=o.y+o.h+player.vy*dt){player.y=o.y-28;player.vy=0;player.ground=true;add(1);}});}if(player.y>460)finish('You fell!');if(player.y<140){objects.forEach(o=>{if(o.type==='platform')o.y+=220*dt;});player.y=140;add(1);}}
   if(mode==='drift'){player.x=clamp(player.x+(right?300:left?-300:0)*dt,245,555);player.y=355;add(dt>0?0:0);}
   if(mode==='orbit'||mode==='rocket'){player.x=clamp(player.x+(right?300:left?-300:0)*dt,15,750);player.y=clamp(player.y+(down?260:up?-260:0)*dt,20,405);}
   objects.forEach(o=>{if(o.type==='platform'){if(mode==='sky'||mode==='tower')return;}else{o.y+=(mode==='drift'?250:mode==='pulse'?330:mode==='wave'?290:mode==='run'?300:mode==='orbit'?240:270)*dt;if(o.vx)o.x+=o.vx*dt;}});
@@ -889,12 +889,12 @@ function startArcadeGame(area,mode){
   if(!running){ctx.fillStyle='#020617aa';ctx.fillRect(0,0,800,450);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.fillText(ended?'GAME OVER':'READY?',400,210);ctx.font='16px system-ui';ctx.fillText('Press START or tap to play',400,245);ctx.textAlign='left';}
  }
  function loop(t){if(!running)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;update(dt);draw();raf=requestAnimationFrame(loop);}
- function onKey(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)){e.preventDefault();}keyState[e.key]=true;if(e.key===' '||e.key==='ArrowUp')action();}
+ function onKey(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)){e.preventDefault();}if(mode==='run'&&(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')){player.lane=Math.max(0,player.lane-1);return;}if(mode==='run'&&(e.key==='ArrowRight'||e.key==='d'||e.key==='D')){player.lane=Math.min(2,player.lane+1);return;}keyState[e.key]=true;if(e.key===' '||e.key==='ArrowUp')action();}
  function offKey(e){keyState[e.key]=false;}
  function pointer(e){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*800,y=(e.clientY-rect.top)/rect.height*450;if(mode==='run'){player.lane=x<266?0:x>533?2:1;}else if(mode==='sky'||mode==='tower'){if(x<400)keyState.ArrowLeft=true;else keyState.ArrowRight=true;}else action();}
  function pointerUp(){keyState.ArrowLeft=false;keyState.ArrowRight=false;}
  canvas.addEventListener('pointerdown',pointer);window.addEventListener('pointerup',pointerUp);window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
- document.querySelectorAll('#gameArea [data-key]').forEach(b=>{const k=b.dataset.key;const down=()=>{if(k==='jump')action();else keyState[k==='left'?'ArrowLeft':'ArrowRight']=true;};const up=()=>{keyState.ArrowLeft=false;keyState.ArrowRight=false;};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);});
+ document.querySelectorAll('#gameArea [data-key]').forEach(b=>{const k=b.dataset.key;const down=()=>{if(k==='jump')action();else if(mode==='run')player.lane=clamp(player.lane+(k==='left'?-1:1),0,2);else keyState[k==='left'?'ArrowLeft':'ArrowRight']=true;};const up=()=>{keyState.ArrowLeft=false;keyState.ArrowRight=false;};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);});
  startBtn.addEventListener('click',()=>{if(running){cancelAnimationFrame(raf);running=false;reset();start();}else start();});
  reset();draw();
  arcadeCleanup=()=>{running=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pointer);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);};
