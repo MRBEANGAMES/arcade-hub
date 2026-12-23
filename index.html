@@ -809,6 +809,7 @@ function startSantasTrip(area){
    if(Math.random()<.24&&width>390){const hx=x+width*.72;hazards.push({x:hx,y,type:Math.random()<.5?'overhead':'ground',hit:false,id:idx+100000});}
    x+=width+gap;idx++;
   }
+  hazards.sort((a,b)=>a.x-b.x);
  }
  makeRoute();
  function roofAt(x){let lo=0,hi=roofs.length-1;while(lo<=hi){const m=(lo+hi)>>1,r=roofs[m];if(x<r.x)hi=m-1;else if(x>r.x+r.w)lo=m+1;else return r;}return null;}
@@ -871,7 +872,7 @@ function startSantasTrip(area){
   if(!dead){let i=firstVisible(chimneys);for(;i<chimneys.length&&chimneys[i].x<wx+26;i++){const ch=chimneys[i];if(!delivered.has(ch.id)&&Math.abs(wx-ch.x)<22&&ground&&Math.abs(py-ch.y)<12){delivered.add(ch.id);score++;scoreEl.textContent=score;boost=Math.min(100,boost+18);updateBoost();gifts.push({x:ch.x,y:ch.y-30,vy:-145});for(let n=0;n<9;n++)particles.push({x:ch.x,y:ch.y-30,vx:(Math.random()-.5)*125,vy:-Math.random()*150,life:.8,color:n%2?'#ffdf7c':'#9ceaff'});say('🎁 Delivery complete! +18% BOOST');}}}
   gifts=gifts.filter(g=>g.y<H+20);particles=particles.filter(p=>p.life>0);distEl.textContent=Math.floor(world/10)+'m';draw(ts,dt);if(!dead)raf=requestAnimationFrame(frame);
  }
- function start(){cancelAnimationFrame(raf);resetRun(false);last=performance.now();raf=requestAnimationFrame(frame);}
+ function start(){cancelAnimationFrame(raf);makeRoute();resetRun(false);last=performance.now();raf=requestAnimationFrame(frame);}
  const jumpBtn=document.getElementById('santaJump'),duckBtn=document.getElementById('santaDuck'),boostBtn=document.getElementById('santaBoost');
  jumpBtn.addEventListener('click',jump);document.getElementById('santaRestart').addEventListener('click',start);duckBtn.addEventListener('pointerdown',()=>setDuck(true));['pointerup','pointerleave','pointercancel'].forEach(e=>duckBtn.addEventListener(e,()=>setDuck(false)));boostBtn.addEventListener('pointerdown',()=>setBoost(true));['pointerup','pointerleave','pointercancel'].forEach(e=>boostBtn.addEventListener(e,()=>setBoost(false)));canvas.addEventListener('pointerdown',jump);window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);start();santaCleanup=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);};
 }
