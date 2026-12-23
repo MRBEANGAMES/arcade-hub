@@ -822,7 +822,7 @@ function startJumpyBird(area){
 }
 
 function startSantasTrip(area){
- area.innerHTML='<div class="santa-shell"><div class="santa-hud"><div class="santa-pill">🎁 PRESENTS: <b id="santaScore">0</b></div><div class="santa-pill">🏙️ DISTANCE: <b id="santaDistance">0m</b></div><div class="santa-pill">❤️ LIVES: <b id="santaLives">3</b></div></div><div class="santa-boost-row"><span>⚡ BOOST</span><div class="santa-boost-track"><i id="santaBoostFill"></i></div><b id="santaBoostText">100%</b></div><div class="santa-stage"><canvas id="santaCanvas" width="960" height="520"></canvas></div><div class="santa-controls"><button id="santaJump">⬆ JUMP</button><button id="santaBoost">⚡ BOOST</button><button id="santaRestart">↻ RESTART</button></div><p class="santa-help">JUMP: SPACE / ↑ / W or tap JUMP · HOLD BOOST: SHIFT / X or hold BOOST. Avoid rooftop obstacles and gaps. Three lives!</p><div class="santa-toast" id="santaToast">Deliver presents across the snowy city! 🎅</div></div>';
+ area.innerHTML='<div class="santa-shell"><div class="santa-hud"><div class="santa-pill">🎁 PRESENTS: <b id="santaScore">0</b></div><div class="santa-pill">🏙️ DISTANCE: <b id="santaDistance">0m</b></div><div class="santa-pill">❤️ LIVES: <b id="santaLives">3</b></div></div><div class="santa-boost-row"><span>⚡ BOOST</span><div class="santa-boost-track"><i id="santaBoostFill"></i></div><b id="santaBoostText">100%</b></div><div class="santa-stage"><canvas id="santaCanvas" width="960" height="520"></canvas></div><div class="santa-controls"><button id="santaJump">⬆ JUMP</button><button id="santaBoost">⚡ BOOST</button><button id="santaRestart">↻ RESTART</button></div><p class="santa-help">JUMP: SPACE / ↑ / W or tap JUMP · BOOST: → RIGHT ARROW / SHIFT / X or hold BOOST. Avoid rooftop obstacles and gaps. Three lives!</p><div class="santa-toast" id="santaToast">Deliver presents across the snowy city! 🎅</div></div>';
  const canvas=document.getElementById('santaCanvas'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('santaScore'),distEl=document.getElementById('santaDistance'),livesEl=document.getElementById('santaLives'),toast=document.getElementById('santaToast'),boostFill=document.getElementById('santaBoostFill'),boostText=document.getElementById('santaBoostText');
  const W=960,H=520,playerX=205;
  let raf=0,last=0,world=0,score=0,lives=3,vy=0,py=350,ground=true,boosting=false,boost=100,state='ready',crashUntil=0,invulnerable=0,elapsed=0,toastTimer=0;
@@ -847,8 +847,8 @@ function startSantasTrip(area){
  }
  function jump(){if(state==='over'){start();return;}if(state==='ready'){state='running';say('Santa is off!');}if(state!=='running')return;if(ground){vy=-690;ground=false;}}
  function setBoost(v){boosting=!!v&&state==='running'&&boost>8;}
- function keyDown(e){if(['Space','ArrowUp','KeyW','ShiftLeft','ShiftRight','KeyX'].includes(e.code))e.preventDefault();if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code))jump();if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(true);}
- function keyUp(e){if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(false);}
+ function keyDown(e){if(['Space','ArrowUp','ArrowRight','KeyW','ShiftLeft','ShiftRight','KeyX'].includes(e.code))e.preventDefault();if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code))jump();if(['ArrowRight','ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(true);}
+ function keyUp(e){if(['ArrowRight','ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(false);}
  function crash(message){
   if(state!=='running'||invulnerable>0)return;
   lives--;livesEl.textContent=lives;boosting=false;state=lives<=0?'over':'crash';crashUntil=performance.now()+850;say(lives<=0?'Run over! Press RESTART to try again.':message+' Back to the start!');
@@ -871,12 +871,36 @@ function startSantasTrip(area){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10294c');sky.addColorStop(.45,'#4b789b');sky.addColorStop(1,'#e3c6b0');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   const glow=ctx.createRadialGradient(770,110,10,770,110,260);glow.addColorStop(0,'#ffe8bb99');glow.addColorStop(1,'#ffe8bb00');ctx.fillStyle=glow;ctx.fillRect(500,0,460,340);
   ctx.fillStyle='#fff0d1';ctx.beginPath();ctx.arc(770,105,34,0,Math.PI*2);ctx.fill();
+  // Continuous layered city skyline: it scrolls smoothly and never disappears when Santa jumps.
   for(let layer=0;layer<3;layer++){
-   const unit=layer===0?170:layer===1?125:92,offset=world*(layer===0?.045:layer===1?.085:.14)%unit;
-   for(let i=-2;i<13;i++){const bx=i*unit-offset,bh=95+((i*43+layer*31+500)%145),bw=unit-15;
-    const grad=ctx.createLinearGradient(bx,300-bh,bx+bw,410);grad.addColorStop(0,layer===2?'#263b55':'#304c6b');grad.addColorStop(1,'#101f36');ctx.fillStyle=grad;ctx.fillRect(bx,385-bh,bw,bh);
-    ctx.fillStyle='#182b43';ctx.fillRect(bx+5,385-bh-7,bw-10,8);
-    for(let wy=400-bh;wy<375;wy+=23)for(let wx=bx+12;wx<bx+bw-8;wx+=22){ctx.fillStyle=((Math.floor(wx/22)+Math.floor(wy/23)+i)%4===0)?'#8ed4ed':'#ffd995';ctx.globalAlpha=.45+((i+Math.floor(wy))%3)*.15;ctx.fillRect(wx,wy,8,11);}ctx.globalAlpha=1;
+   const unit=layer===0?188:layer===1?142:104;
+   const drift=layer===0?.035:layer===1?.075:.13;
+   const offset=(world*drift)%unit;
+   for(let i=-2;i<Math.ceil(W/unit)+3;i++){
+    const bx=i*unit-offset;
+    const seed=(i*7919+layer*104729+170000)%997;
+    const bh=(layer===0?105:layer===1?145:185)+(seed%105);
+    const bw=unit-(layer===0?12:layer===1?10:8);
+    const top=385-bh;
+    const grad=ctx.createLinearGradient(bx,top,bx+bw,390);
+    grad.addColorStop(0,layer===2?'#344b64':layer===1?'#293f59':'#20344e');
+    grad.addColorStop(1,'#0b192c');
+    ctx.fillStyle=grad;ctx.fillRect(bx,top,bw,H-top);
+    // Rooflines, ledges and occasional rooftop structures add depth.
+    ctx.fillStyle=layer===2?'#52677a':'#172a41';ctx.fillRect(bx,top,bw,5);
+    ctx.fillStyle='#71869a';ctx.globalAlpha=.38;ctx.fillRect(bx+5,top+7,bw-10,2);ctx.globalAlpha=1;
+    if(seed%3===0){ctx.fillStyle='#172a40';ctx.fillRect(bx+bw*.62,top-13,12,13);ctx.fillRect(bx+bw*.62+17,top-8,8,8);}
+    const cols=Math.max(2,Math.floor((bw-20)/19));
+    for(let row=0;row<Math.floor((H-top-24)/24);row++){
+     for(let col=0;col<cols;col++){
+      const wx=bx+11+col*19,wy=top+16+row*24;
+      const lit=((Math.abs(i*13+col*7+row*11+layer*5))%9)<4;
+      ctx.fillStyle=lit?(layer===2?'#ffdca0':'#91c5dc'):'#14263b';
+      ctx.globalAlpha=lit?.72:.8;ctx.fillRect(wx,wy,8,12);
+      if(lit){ctx.globalAlpha=.12;ctx.fillStyle='#ffe4ad';ctx.fillRect(wx-2,wy-2,12,16);}
+     }
+    }
+    ctx.globalAlpha=1;
    }
   }
   for(let i=0;i<36;i++){const sx=(i*197-world*(i%2?.12:.035)+W*20)%(W+20),sy=(i*83+ts*(i%3+1)*.018)%H;ctx.globalAlpha=.28+(i%4)*.12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy,i%6===0?2.2:1.3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
