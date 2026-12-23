@@ -845,7 +845,7 @@ function startSantasTrip(area){
  function resetRun(keepLives){
   world=0;score=0;vy=0;const first=roofAt(playerX);py=first?first.y:350;ground=true;boosting=false;boost=100;state='running';crashUntil=0;invulnerable=1.1;elapsed=0;obstacles.forEach(o=>o.hit=false);chimneys.forEach(ch=>ch.done=false);scoreEl.textContent='0';distEl.textContent='0m';if(!keepLives){lives=3;livesEl.textContent='3';}updateBoost();
  }
- function jump(){if(state==='over'){start();return;}if(state!=='running')return;if(ground){vy=-690;ground=false;}}
+ function jump(){if(state==='over'){start();return;}if(state==='ready'){state='running';say('Santa is off!');}if(state!=='running')return;if(ground){vy=-690;ground=false;}}
  function setBoost(v){boosting=!!v&&state==='running'&&boost>8;}
  function keyDown(e){if(['Space','ArrowUp','KeyW','ShiftLeft','ShiftRight','KeyX'].includes(e.code))e.preventDefault();if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code))jump();if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(true);}
  function keyUp(e){if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(false);}
