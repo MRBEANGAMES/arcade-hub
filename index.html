@@ -427,7 +427,7 @@ body :is(button,a,[role="button"],.game):focus:not(:focus-visible){outline:none!
 <h3>CAKE CLICKER</h3><p>Arcade · Build your cake empire</p>
 </div>
 
-<div class="game" data-category="Arcade" data-name="Subway Skaters" onclick="play('subway')"><div class="thumb art-subway"><span class="subway-art">🛹</span><span class="art-label">CITY RUN / 04</span></div><h3>SUBWAY SKATERS</h3><p>Arcade · Dodge trains and grab coins</p></div><div class="game" data-category="Arcade" data-name="Santa's Trip" onclick="play('santa')"><div class="thumb art-santa"><span class="santa-cover">🎅🏻 🎁 🏙️</span><span class="santa-limited">🎄 LIMITED EDITION</span><span class="santa-countdown" id="santaCountdownCard">CHRISTMAS IN <b>...</b></span></div><h3>SANTA'S TRIP</h3><p>Limited Christmas special · Deliver presents across the rooftops</p></div>
+<div class="game" data-category="Arcade" data-name="Subway Skaters" onclick="play('subway')"><div class="thumb art-subway"><span class="subway-art">🛹</span><span class="art-label">CITY RUN / 04</span></div><h3>SUBWAY SKATERS</h3><p>Arcade · Dodge trains and grab coins</p></div>
 
 <div class="game" data-category="Arcade" data-name="Jumpy Bird" onclick="play('jumpy')"><div class="thumb art-jumpy"><span class="jumpy-bird">🐤</span><span class="jumpy-pipe"></span><span class="art-label">SKY SURVIVAL / 07</span></div><h3>JUMPY BIRD</h3><p>Arcade · Flap through the gaps and beat your best score</p></div>
 </div>
@@ -438,20 +438,20 @@ body :is(button,a,[role="button"],.game):focus:not(:focus-visible){outline:none!
 </main>
 <footer>© 2026 PIXEL DASH · Made for gamers 🎮</footer>
 <script>
-let currentCategory='All',neonCleanup=null,reactionCleanup=null,cakeCleanup=null,subwayCleanup=null,animalCleanup=null,santaCleanup=null;
+let currentCategory='All',neonCleanup=null,reactionCleanup=null,cakeCleanup=null,subwayCleanup=null,animalCleanup=null;
 function filterGames(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.game').forEach(g=>g.style.display=(g.dataset.name.toLowerCase().includes(q)&&(currentCategory==='All'||g.dataset.category===currentCategory))?'block':'none');}
 function category(c,b){currentCategory=c;document.querySelectorAll('.categories button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterGames();}
-function closeGame(){document.body.classList.remove('game-mode');if(neonCleanup){neonCleanup();neonCleanup=null;}if(reactionCleanup){reactionCleanup();reactionCleanup=null;}if(cakeCleanup){cakeCleanup();cakeCleanup=null;}if(subwayCleanup){subwayCleanup();subwayCleanup=null;}if(animalCleanup){animalCleanup();animalCleanup=null;}if(santaCleanup){santaCleanup();santaCleanup=null;}if(jumpyCleanup){jumpyCleanup();jumpyCleanup=null;}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.getElementById('player').style.display='none';document.getElementById('games').scrollIntoView();}
+function closeGame(){document.body.classList.remove('game-mode');if(neonCleanup){neonCleanup();neonCleanup=null;}if(reactionCleanup){reactionCleanup();reactionCleanup=null;}if(cakeCleanup){cakeCleanup();cakeCleanup=null;}if(subwayCleanup){subwayCleanup();subwayCleanup=null;}if(animalCleanup){animalCleanup();animalCleanup=null;}if(jumpyCleanup){jumpyCleanup();jumpyCleanup=null;}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.getElementById('player').style.display='none';document.getElementById('games').scrollIntoView();}
 function toggleFullscreen(){const p=document.getElementById('player');const enter=p.requestFullscreen||p.webkitRequestFullscreen||p.msRequestFullscreen;const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){if(exit){const r=exit.call(document);if(r&&r.catch)r.catch(()=>{});}return;}if(enter){const r=enter.call(p);if(r&&r.catch)r.catch(()=>{});}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const b=document.getElementById('fullscreenBtn');if(b)b.innerText=(document.fullscreenElement||document.webkitFullscreenElement)?'⤢ Exit fullscreen':'⛶ Fullscreen';window.dispatchEvent(new Event('resize'));}));
 function play(g){
-if(santaCleanup){santaCleanup();santaCleanup=null;}if(jumpyCleanup){jumpyCleanup();jumpyCleanup=null;}if(neonCleanup){neonCleanup();neonCleanup=null;}if(reactionCleanup){reactionCleanup();reactionCleanup=null;}if(cakeCleanup){cakeCleanup();cakeCleanup=null;}if(subwayCleanup){subwayCleanup();subwayCleanup=null;}if(animalCleanup){animalCleanup();animalCleanup=null;}
+if(jumpyCleanup){jumpyCleanup();jumpyCleanup=null;}if(neonCleanup){neonCleanup();neonCleanup=null;}if(reactionCleanup){reactionCleanup();reactionCleanup=null;}if(cakeCleanup){cakeCleanup();cakeCleanup=null;}if(subwayCleanup){subwayCleanup();subwayCleanup=null;}if(animalCleanup){animalCleanup();animalCleanup=null;}
 const area=document.getElementById('gameArea'),title=document.getElementById('gameTitle');document.body.classList.add('game-mode');document.getElementById('player').style.display='flex';
 if(g==='cake'){title.innerText='🍰 Cake Clicker';startCake(area);}
 if(g==='subway'){title.innerText='🛹 Subway Skaters';startSubway(area);}
 if(g==='animal'){title.innerText='🐾 Steal an Animal';startStealAnimal(area);}
 if(g==='jumpy'){title.innerText='🐤 Jumpy Bird';startJumpyBird(area);}
-if(g==='santa'){title.innerText='🎅 Santa\'s Trip — Christmas Limited Edition';startSantasTrip(area);}
+
 if(g==='reaction'){
 title.innerText='⚡ Reaction Rush';
 area.innerHTML='<div class="reaction-arena"><div class="reaction-head"><div><div class="reaction-kicker">REFLEX TRAINING / 01</div><p class="reaction-sub">Wait for the green signal. Then react as fast as you can.</p></div><span class="reaction-live">LIVE TEST</span></div><div id="reactionPad" class="reaction-pad">READY?</div><div class="reaction-actions"><button id="reactionStart">▶ START ROUND</button></div><h2 id="reactionResult" class="reaction-result">Can you beat 250 ms?</h2><div class="reaction-foot"><div class="reaction-stat">PERSONAL BEST<b id="reactionBest">--</b></div><div class="reaction-stat">TARGET TIME<b>250 ms</b></div></div></div>';
@@ -821,131 +821,7 @@ function startJumpyBird(area){
  canvas.addEventListener('pointerdown',pointer);window.addEventListener('keydown',key);last=performance.now();raf=requestAnimationFrame(loop);jumpyCleanup=()=>{cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pointer);window.removeEventListener('keydown',key);};
 }
 
-function startSantasTrip(area){
- area.innerHTML='<div class="santa-shell"><div class="santa-hud"><div class="santa-pill">🎁 PRESENTS: <b id="santaScore">0</b></div><div class="santa-pill">🏙️ DISTANCE: <b id="santaDistance">0m</b></div><div class="santa-pill">❤️ LIVES: <b id="santaLives">3</b></div></div><div class="santa-boost-row"><span>⚡ BOOST</span><div class="santa-boost-track"><i id="santaBoostFill"></i></div><b id="santaBoostText">100%</b></div><div class="santa-stage"><canvas id="santaCanvas" width="960" height="520"></canvas></div><div class="santa-controls"><button id="santaJump">⬆ JUMP</button><button id="santaBoost">⚡ BOOST</button><button id="santaRestart">↻ RESTART</button></div><p class="santa-help">JUMP: SPACE / ↑ / W or tap JUMP · BOOST: → RIGHT ARROW / SHIFT / X or hold BOOST. Avoid rooftop obstacles and gaps. Three lives!</p><div class="santa-toast" id="santaToast">Deliver presents across the snowy city! 🎅</div></div>';
- const canvas=document.getElementById('santaCanvas'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('santaScore'),distEl=document.getElementById('santaDistance'),livesEl=document.getElementById('santaLives'),toast=document.getElementById('santaToast'),boostFill=document.getElementById('santaBoostFill'),boostText=document.getElementById('santaBoostText');
- const W=960,H=520,playerX=205;
- let raf=0,last=0,world=0,score=0,lives=3,vy=0,py=350,ground=true,boosting=false,boost=100,state='ready',crashUntil=0,invulnerable=0,elapsed=0,toastTimer=0;
- const roofs=[],obstacles=[],chimneys=[];
- function makeRoute(){
-  roofs.length=0;obstacles.length=0;chimneys.length=0;
-  let x=0,index=0;
-  while(x<90000){
-   const width=index===0?620:300+Math.random()*230,gap=index===0?0:65+Math.random()*105,y=345+Math.floor(Math.random()*48);
-   roofs.push({x:x,w:width,y:y,index:index});
-   if(index>0&&Math.random()<.72)obstacles.push({x:x+105+Math.random()*Math.max(40,width-155),y:y,type:Math.random()<.5?'vent':'crate',hit:false});
-   if(Math.random()<.68)chimneys.push({x:x+100+Math.random()*Math.max(50,width-140),y:y,index:index,done:false});
-   x+=width+gap;index++;
-  }
- }
- function roofAt(x){let lo=0,hi=roofs.length-1;while(lo<=hi){const m=(lo+hi)>>1,r=roofs[m];if(x<r.x)hi=m-1;else if(x>r.x+r.w)lo=m+1;else return r;}return null;}
- function firstAt(arr,x){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].x<x)lo=m+1;else hi=m;}return lo;}
- function updateBoost(){boost=Math.max(0,Math.min(100,boost));boostFill.style.width=boost+'%';boostText.textContent=Math.round(boost)+'%';}
- function say(s){toast.textContent=s;toastTimer=2.4;}
- function resetRun(keepLives){
-  world=0;score=0;vy=0;const first=roofAt(playerX);py=first?first.y:350;ground=true;boosting=false;boost=100;state='running';crashUntil=0;invulnerable=1.1;elapsed=0;obstacles.forEach(o=>o.hit=false);chimneys.forEach(ch=>ch.done=false);scoreEl.textContent='0';distEl.textContent='0m';if(!keepLives){lives=3;livesEl.textContent='3';}updateBoost();
- }
- function jump(){if(state==='over'){start();return;}if(state==='ready'){state='running';say('Santa is off!');}if(state!=='running')return;if(ground){vy=-690;ground=false;}}
- function setBoost(v){boosting=!!v&&state==='running'&&boost>8;}
- function keyDown(e){if(['Space','ArrowUp','ArrowRight','KeyW','ShiftLeft','ShiftRight','KeyX'].includes(e.code))e.preventDefault();if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code))jump();if(['ArrowRight','ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(true);}
- function keyUp(e){if(['ArrowRight','ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(false);}
- function crash(message){
-  if(state!=='running'||invulnerable>0)return;
-  lives--;livesEl.textContent=lives;boosting=false;state=lives<=0?'over':'crash';crashUntil=performance.now()+850;say(lives<=0?'Run over! Press RESTART to try again.':message+' Back to the start!');
- }
- function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
- function drawSanta(x,y,t){
-  ctx.save();ctx.translate(x,y);const run=Math.sin(t*.018)*5;
-  ctx.fillStyle='#101a2b';ctx.beginPath();ctx.ellipse(-9,-3+run,11,5,0,0,Math.PI*2);ctx.ellipse(10,-3-run,11,5,0,0,Math.PI*2);ctx.fill();
-  const coat=ctx.createLinearGradient(-19,-50,20,-8);coat.addColorStop(0,'#ff5360');coat.addColorStop(.55,'#d71935');coat.addColorStop(1,'#851326');
-  ctx.fillStyle=coat;rounded(-18,-52,36,43,12);ctx.fill();
-  ctx.fillStyle='#fff4e9';rounded(-19,-17,38,8,4);ctx.fill();ctx.fillStyle='#d7e0eb';ctx.fillRect(-3,-50,6,31);
-  ctx.fillStyle='#f2c39e';ctx.beginPath();ctx.arc(0,-64,14,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-13,-60);ctx.quadraticCurveTo(-17,-44,0,-45);ctx.quadraticCurveTo(17,-44,13,-60);ctx.quadraticCurveTo(7,-50,0,-54);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#b90e2a';ctx.beginPath();ctx.moveTo(-15,-72);ctx.quadraticCurveTo(-12,-94,7,-89);ctx.quadraticCurveTo(18,-87,16,-72);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';rounded(-17,-75,35,8,4);ctx.fill();ctx.beginPath();ctx.arc(8,-89,5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#2b2630';ctx.beginPath();ctx.arc(-5,-66,1.8,0,Math.PI*2);ctx.arc(5,-66,1.8,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-16,-43);ctx.lineTo(-25,-28+run);ctx.moveTo(16,-43);ctx.lineTo(25,-30-run);ctx.stroke();
-  ctx.restore();
- }
- function draw(ts){
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10294c');sky.addColorStop(.45,'#4b789b');sky.addColorStop(1,'#e3c6b0');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  const glow=ctx.createRadialGradient(770,110,10,770,110,260);glow.addColorStop(0,'#ffe8bb99');glow.addColorStop(1,'#ffe8bb00');ctx.fillStyle=glow;ctx.fillRect(500,0,460,340);
-  ctx.fillStyle='#fff0d1';ctx.beginPath();ctx.arc(770,105,34,0,Math.PI*2);ctx.fill();
-  // Fixed distant city: this layer is anchored to the screen, not Santa's jump or the roof collision.
-  // The nearer rooftops scroll separately, while the skyline stays visible throughout every jump.
-  for(let layer=0;layer<3;layer++){
-   const unit=layer===0?205:layer===1?157:119;
-   const drift=layer===0?0:layer===1?.018:.035;
-   const offset=(world*drift)%unit;
-   for(let i=-2;i<Math.ceil(W/unit)+3;i++){
-    const bx=i*unit-offset;
-    const seed=Math.abs((i*7919+layer*104729+170000)%997);
-    const bw=unit-(layer===0?13:layer===1?11:9);
-    const bh=(layer===0?155:layer===1?205:245)+(seed%100);
-    const top=Math.max(38,350-bh);
-    const grad=ctx.createLinearGradient(bx,top,bx+bw,H);
-    grad.addColorStop(0,layer===2?'#405c76':layer===1?'#304b68':'#223b57');
-    grad.addColorStop(.55,'#192f49');
-    grad.addColorStop(1,'#0a192d');
-    ctx.fillStyle=grad;ctx.fillRect(bx,top,bw,H-top);
-    ctx.fillStyle=layer===2?'#71889a':'#1b3049';ctx.fillRect(bx-2,top,bw+4,6);
-    ctx.fillStyle='#a6bac8';ctx.globalAlpha=.3;ctx.fillRect(bx+5,top+8,bw-10,2);ctx.globalAlpha=1;
-    if(seed%3===0){ctx.fillStyle='#172b43';ctx.fillRect(bx+bw*.62,top-18,13,18);ctx.fillRect(bx+bw*.62+18,top-11,9,11);}
-    const cols=Math.max(2,Math.floor((bw-20)/19));
-    for(let row=0;row<Math.floor((H-top-22)/25);row++){
-     for(let col=0;col<cols;col++){
-      const wx=bx+11+col*19,wy=top+15+row*25;
-      const lit=(Math.abs(i*13+col*7+row*11+layer*5+seed)%11)<5;
-      ctx.fillStyle=lit?(layer===2?'#ffe0a2':'#9ccde0'):'#12263d';
-      ctx.globalAlpha=lit?.82:.9;ctx.fillRect(wx,wy,9,13);
-      if(lit){ctx.globalAlpha=.13;ctx.fillStyle='#ffe7b5';ctx.fillRect(wx-2,wy-2,13,17);}
-     }
-    }
-    ctx.globalAlpha=1;
-   }
-  }
-  for(let i=0;i<36;i++){const sx=(i*197-world*(i%2?.12:.035)+W*20)%(W+20),sy=(i*83+ts*(i%3+1)*.018)%H;ctx.globalAlpha=.28+(i%4)*.12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy,i%6===0?2.2:1.3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
-  let n=firstAt(roofs,world-80);for(;n<roofs.length&&roofs[n].x<world+W+80;n++){const r=roofs[n],x=r.x-world;
-   const wall=ctx.createLinearGradient(0,r.y,0,H);wall.addColorStop(0,'#52677b');wall.addColorStop(.12,'#283d55');wall.addColorStop(1,'#111e31');ctx.fillStyle=wall;ctx.fillRect(x,r.y,r.w,H-r.y);
-   ctx.fillStyle='#c6d4df';ctx.fillRect(x,r.y-10,r.w,10);ctx.fillStyle='#eff5f5';ctx.fillRect(x,r.y-13,r.w,3);
-   for(let wx=x+12;wx<x+r.w-10;wx+=43){ctx.fillStyle='#182a3e';rounded(wx,r.y+24,24,33,3);ctx.fill();ctx.fillStyle='#ffd78c';ctx.fillRect(wx+5,r.y+30,6,9);ctx.fillRect(wx+14,r.y+30,6,9);ctx.fillStyle='#8da6b9';ctx.fillRect(wx+5,r.y+45,15,2);}
-   ctx.fillStyle='#dbe8ee';ctx.globalAlpha=.85;for(let sx=x+5;sx<x+r.w;sx+=34){ctx.beginPath();ctx.moveTo(sx,r.y-10);ctx.lineTo(sx+17,r.y-15);ctx.lineTo(sx+29,r.y-10);ctx.fill();}ctx.globalAlpha=1;
-  }
-  n=firstAt(chimneys,world-30);for(;n<chimneys.length&&chimneys[n].x<world+W+30;n++){const ch=chimneys[n],x=ch.x-world;const brick=ctx.createLinearGradient(x-12,0,x+14,0);brick.addColorStop(0,'#733c3b');brick.addColorStop(.5,'#b75b50');brick.addColorStop(1,'#612e35');ctx.fillStyle=brick;ctx.fillRect(x-11,ch.y-38,22,38);ctx.fillStyle='#d7e1e6';ctx.fillRect(x-15,ch.y-43,30,7);ctx.fillStyle='#eaf3f5';ctx.fillRect(x-12,ch.y-45,24,3);}
-  n=firstAt(obstacles,world-40);for(;n<obstacles.length&&obstacles[n].x<world+W+40;n++){const o=obstacles[n],x=o.x-world;if(o.type==='vent'){const g=ctx.createLinearGradient(x-18,0,x+18,0);g.addColorStop(0,'#33485c');g.addColorStop(.5,'#a9bac3');g.addColorStop(1,'#273c50');ctx.fillStyle=g;rounded(x-18,o.y-27,36,27,5);ctx.fill();ctx.fillStyle='#1a2c3d';for(let k=0;k<3;k++)ctx.fillRect(x-11+k*9,o.y-18,4,12);}else{const g=ctx.createLinearGradient(x-17,o.y-34,x+17,o.y);g.addColorStop(0,'#c88b55');g.addColorStop(1,'#71452f');ctx.fillStyle=g;rounded(x-17,o.y-34,34,34,5);ctx.fill();ctx.strokeStyle='#edc28a';ctx.lineWidth=2;ctx.strokeRect(x-11,o.y-28,22,22);}}
-  drawSanta(playerX,py,ts);
-  const vignette=ctx.createRadialGradient(W/2,H/2,170,W/2,H/2,610);vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#08132355');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#fff';ctx.font='800 14px system-ui';ctx.fillText('JUMP THE GAPS  •  DODGE ROOFTOP OBSTACLES',22,28);
-  if(state==='ready'||state==='crash'||state==='over'){ctx.fillStyle='#09172bd9';rounded(245,190,470,130,18);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 30px system-ui';ctx.fillText(state==='ready'?'SANTA’S TRIP':state==='over'?'GAME OVER':'WHOOPS!',480,239);ctx.font='600 16px system-ui';ctx.fillStyle='#e3edf7';ctx.fillText(state==='ready'?'Press JUMP to start delivering presents':state==='over'?'You used all 3 lives. Press RESTART':'Santa is heading back to the start…',480,272);ctx.textAlign='left';}
- }
- function start(){makeRoute();resetRun(false);say('Here we go! Watch the rooftops.');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
- function frame(ts){
-  const dt=Math.min(.033,Math.max(0,(ts-last)/1000||0));last=ts;
-  if(state==='crash'){draw(ts);if(ts>=crashUntil){makeRoute();resetRun(true);say('Back in the race!');}raf=requestAnimationFrame(frame);return;}
-  if(state==='over'){draw(ts);return;}
-  if(state==='ready'){draw(ts);raf=requestAnimationFrame(frame);return;}
-  elapsed+=dt;if(boosting&&boost>0)boost-=42*dt;else{boosting=false;boost+=11*dt;}updateBoost();
-  const speed=(boosting?310:225)+Math.min(65,elapsed*.9);world+=speed*dt;
-  const wx=world+playerX,previous=py,oldGround=ground;vy+=1550*dt;py+=vy*dt;
-  const r=roofAt(wx+4);
-  if(r&&vy>=0&&previous<=r.y+5&&py>=r.y){py=r.y;vy=0;ground=true;}
-  else if(r&&oldGround&&Math.abs(py-r.y)<15&&vy>=0){py=r.y;vy=0;ground=true;}
-  else ground=false;
-  if(invulnerable>0)invulnerable=Math.max(0,invulnerable-dt);
-  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.textContent='Keep going, Santa!';}
-  if(!r&&py>H-65){crash('You missed the rooftop!');}
-  if(r&&ground){let i=firstAt(obstacles,wx-40);for(;i<obstacles.length&&obstacles[i].x<wx+35;i++){const o=obstacles[i];if(!o.hit&&Math.abs(o.x-wx)<29){o.hit=true;crash('You hit a rooftop obstacle!');break;}}}
-  if(state==='running'){let i=firstAt(chimneys,wx-18);for(;i<chimneys.length&&chimneys[i].x<wx+18;i++){const ch=chimneys[i];if(!ch.done&&Math.abs(ch.x-wx)<16&&ground&&Math.abs(py-ch.y)<8){ch.done=true;score++;scoreEl.textContent=score;boost=Math.min(100,boost+12);updateBoost();say('🎁 Present delivered!');}}}
-  distEl.textContent=Math.floor(world/10)+'m';draw(ts);if(state==='running')raf=requestAnimationFrame(frame);
- }
- const jumpBtn=document.getElementById('santaJump'),boostBtn=document.getElementById('santaBoost');
- jumpBtn.addEventListener('click',jump);canvas.addEventListener('pointerdown',jump);
- document.getElementById('santaRestart').addEventListener('click',start);
- boostBtn.addEventListener('pointerdown',()=>setBoost(true));['pointerup','pointerleave','pointercancel'].forEach(e=>boostBtn.addEventListener(e,()=>setBoost(false)));
- window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
- makeRoute();resetRun(false);state='ready';last=performance.now();raf=requestAnimationFrame(frame);
- santaCleanup=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);};
-}
+
 </script>
 </body>
 </html>
