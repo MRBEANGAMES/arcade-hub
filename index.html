@@ -801,8 +801,7 @@ subwayCleanup=()=>{document.querySelectorAll('.subway-character-preview').forEac
 })();
 
 
-function updateSantaCountdown(){const el=document.getElementById('santaCountdownCard');if(!el)return;const now=new Date(),target=new Date(now.getFullYear(),11,25),diff=target-now;if(diff<=0){el.innerHTML='🎄 CHRISTMAS IS HERE!';return;}const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000);el.innerHTML='CHRISTMAS IN <b>'+d+'d '+h+'h '+m+'m</b>';}
-updateSantaCountdown();setInterval(updateSantaCountdown,60000);
+
 let jumpyCleanup=null;
 function startJumpyBird(area){
  area.innerHTML='<div style="max-width:480px;margin:auto"><div style="display:flex;justify-content:space-between;padding:10px;color:white;font-weight:900"><span>SCORE <b id="jumpyScore">0</b></span><span>BEST <b id="jumpyBest">0</b></span></div><canvas id="jumpyCanvas" width="480" height="640" style="width:100%;height:auto;display:block;border-radius:13px;touch-action:manipulation;border:2px solid #ffffff44"></canvas><p id="jumpyTip" style="text-align:center;color:#d5e5f0;font-size:12px;font-weight:800">TAP, CLICK OR PRESS SPACE TO FLAP</p></div>';
