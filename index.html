@@ -793,51 +793,85 @@ subwayCleanup=()=>{document.querySelectorAll('.subway-character-preview').forEac
 function updateSantaCountdown(){const el=document.getElementById('santaCountdownCard');if(!el)return;const now=new Date(),target=new Date(now.getFullYear(),11,25),diff=target-now;if(diff<=0){el.innerHTML='🎄 CHRISTMAS IS HERE!';return;}const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000);el.innerHTML='CHRISTMAS IN <b>'+d+'d '+h+'h '+m+'m</b>';}
 updateSantaCountdown();setInterval(updateSantaCountdown,60000);
 function startSantasTrip(area){
- area.innerHTML='<div class="santa-shell"><div class="santa-hud"><div class="santa-pill">🎁 PRESENTS: <b id="santaScore">0</b></div><div class="santa-pill">🏙️ DISTANCE: <b id="santaDistance">0m</b></div><div class="santa-pill">❤️ LIVES: <b id="santaLives">3</b></div></div><div class="santa-boost-row"><span>⚡ BOOST</span><div class="santa-boost-track"><i id="santaBoostFill"></i></div><b id="santaBoostText">100%</b></div><div class="santa-stage"><canvas id="santaCanvas" width="960" height="500"></canvas></div><div class="santa-controls"><button id="santaJump">⬆ JUMP</button><button id="santaDuck">⬇ DUCK</button><button id="santaBoost">⚡ BOOST</button><button id="santaRestart">↻ RESTART</button></div><p class="santa-help">JUMP: SPACE / ↑ / W · DUCK: ↓ / S · BOOST: SHIFT / X. Tap the buttons on mobile. Deliver presents, dodge rooftop hazards and keep your boost charged!</p><div class="santa-toast" id="santaToast">Santa is getting ready for Christmas! 🎅</div></div>';
+ area.innerHTML='<div class="santa-shell"><div class="santa-hud"><div class="santa-pill">🎁 PRESENTS: <b id="santaScore">0</b></div><div class="santa-pill">🏙️ DISTANCE: <b id="santaDistance">0m</b></div><div class="santa-pill">❤️ LIVES: <b id="santaLives">3</b></div></div><div class="santa-boost-row"><span>⚡ BOOST</span><div class="santa-boost-track"><i id="santaBoostFill"></i></div><b id="santaBoostText">100%</b></div><div class="santa-stage"><canvas id="santaCanvas" width="960" height="500"></canvas></div><div class="santa-controls"><button id="santaJump">⬆ JUMP</button><button id="santaDuck">⬇ DUCK</button><button id="santaBoost">⚡ BOOST</button><button id="santaRestart">↻ RESTART</button></div><p class="santa-help">JUMP: SPACE / ↑ / W · DUCK: ↓ / S · BOOST: SHIFT / X. The rooftops, gaps and hazards change each run. One mistake costs a life and sends you back to the start!</p><div class="santa-toast" id="santaToast">Santa is getting ready for Christmas! 🎅</div></div>';
  const canvas=document.getElementById('santaCanvas'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('santaScore'),distEl=document.getElementById('santaDistance'),livesEl=document.getElementById('santaLives'),toast=document.getElementById('santaToast'),boostFill=document.getElementById('santaBoostFill'),boostText=document.getElementById('santaBoostText');
- const W=960,H=500,playerX=205,groundY=480;
- let raf=0,last=0,world=0,score=0,lives=3,vy=0,py=365,ground=true,duck=false,boosting=false,boost=100,dead=false,invulnerable=0,delivered=new Set(),gifts=[],particles=[],toastTimer=0;
- const roofs=[];for(let cycle=0;cycle<12;cycle++){const base=cycle*7100;[{x:0,w:420,y:365},{x:475,w:340,y:330},{x:865,w:390,y:375},{x:1305,w:310,y:320},{x:1660,w:430,y:355},{x:2130,w:340,y:315},{x:2520,w:430,y:365},{x:3010,w:390,y:330},{x:3450,w:450,y:370},{x:3950,w:400,y:320},{x:4400,w:500,y:355},{x:4950,w:400,y:325},{x:5400,w:500,y:365},{x:5950,w:500,y:330},{x:6500,w:600,y:360}].forEach(r=>roofs.push({...r,x:r.x+base}));}
- const chimneys=[];for(let cycle=0;cycle<12;cycle++){const base=cycle*7100;[280,620,1050,1450,1850,2300,2700,3180,3650,4100,4600,5120,5600,6150,6750].forEach((x,i)=>chimneys.push({x:x+base,y:[365,330,375,320,355,315,365,330,370,320,355,325,365,330,360][i],id:cycle*15+i}));}
- const hazards=[];for(let cycle=0;cycle<12;cycle++){const b=cycle*7100;[ {x:760,type:'overhead',y:278},{x:1190,type:'ground',y:0},{x:2020,type:'overhead',y:265},{x:2440,type:'ground',y:0},{x:3350,type:'overhead',y:270},{x:3850,type:'ground',y:0},{x:4770,type:'overhead',y:260},{x:5280,type:'ground',y:0},{x:6320,type:'overhead',y:270}].forEach((h,i)=>hazards.push({...h,x:h.x+b,id:cycle*9+i,hit:false}));}
- function reset(){world=0;score=0;lives=3;vy=0;py=365;ground=true;duck=false;boosting=false;boost=100;dead=false;invulnerable=0;delivered.clear();gifts=[];particles=[];toastTimer=0;scoreEl.textContent='0';livesEl.textContent='3';toast.textContent='Santa is ready for the Christmas run! 🎅';updateBoost();}
+ const W=960,H=500,playerX=205;
+ let raf=0,last=0,world=0,score=0,lives=3,vy=0,py=365,ground=true,duck=false,boosting=false,boost=100,dead=false,invulnerable=0,delivered=new Set(),gifts=[],particles=[],toastTimer=0,elapsed=0;
+ const roofs=[],chimneys=[],hazards=[];
+ function makeRoute(){
+  roofs.length=0;chimneys.length=0;hazards.length=0;
+  let x=0,idx=0;
+  while(x<72000){
+   const width=300+Math.random()*300,gap=55+Math.random()*105,y=310+Math.floor(Math.random()*76);
+   roofs.push({x,w:width,y});
+   if(Math.random()<.82)chimneys.push({x:x+90+Math.random()*Math.max(40,width-150),y,id:idx});
+   if(Math.random()<.78){const hx=x+100+Math.random()*Math.max(30,width-150);hazards.push({x:hx,y,type:Math.random()<.52?'overhead':'ground',hit:false,id:idx});}
+   if(Math.random()<.24&&width>390){const hx=x+width*.72;hazards.push({x:hx,y,type:Math.random()<.5?'overhead':'ground',hit:false,id:idx+100000});}
+   x+=width+gap;idx++;
+  }
+ }
+ makeRoute();
+ function roofAt(x){let lo=0,hi=roofs.length-1;while(lo<=hi){const m=(lo+hi)>>1,r=roofs[m];if(x<r.x)hi=m-1;else if(x>r.x+r.w)lo=m+1;else return r;}return null;}
+ function firstVisible(arr){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].x<world-80)lo=m+1;else hi=m;}return lo;}
+ function resetRun(keepLives){world=0;score=0;vy=0;py=roofAt(playerX)?.y||365;ground=true;duck=false;boosting=false;boost=100;dead=false;invulnerable=0;delivered.clear();gifts=[];particles=[];toastTimer=0;elapsed=0;hazards.forEach(h=>h.hit=false);scoreEl.textContent='0';distEl.textContent='0m';if(!keepLives){lives=3;livesEl.textContent='3';}updateBoost();}
  function updateBoost(){boost=Math.max(0,Math.min(100,boost));boostFill.style.width=boost+'%';boostText.textContent=Math.round(boost)+'%';}
  function say(s){toast.textContent=s;toastTimer=2.2;}
- function jump(){if(dead){start();return;}if(ground&&!duck){vy=-650;ground=false;}}
+ function jump(){if(dead){start();return;}if(ground&&!duck){vy=-680;ground=false;}}
  function setDuck(v){duck=!!v&&!dead;}
  function setBoost(v){boosting=!!v&&!dead&&boost>=18;}
  function keyDown(e){if(['Space','ArrowUp','KeyW','ArrowDown','KeyS','ShiftLeft','ShiftRight','KeyX'].includes(e.code))e.preventDefault();if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code))jump();if(['ArrowDown','KeyS'].includes(e.code))setDuck(true);if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(true);}
  function keyUp(e){if(['ArrowDown','KeyS'].includes(e.code))setDuck(false);if(['ShiftLeft','ShiftRight','KeyX'].includes(e.code))setBoost(false);}
- function roofAt(x){for(const r of roofs)if(x>=r.x&&x<=r.x+r.w)return r;return null;}
- function drawSanta(x,y,t){ctx.save();ctx.translate(x,y);const step=ground&&!duck?Math.sin(t/65)*5:0;if(invulnerable>0&&Math.floor(t/90)%2===0)ctx.globalAlpha=.45;
- ctx.fillStyle='#101827';ctx.fillRect(-13,-4+step,11,7);ctx.fillRect(4,-4-step,11,7);
- if(duck){ctx.fillStyle='#c92335';ctx.beginPath();ctx.ellipse(0,-15,24,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f1c29b';ctx.beginPath();ctx.arc(16,-18,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d92337';ctx.beginPath();ctx.moveTo(8,-27);ctx.lineTo(18,-42);ctx.lineTo(28,-26);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(6,-29,24,5);ctx.restore();return;}
- ctx.fillStyle='#f1c29b';ctx.beginPath();ctx.arc(0,-34,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4f4f4';ctx.beginPath();ctx.arc(0,-26,11,0,Math.PI);ctx.fill();ctx.fillRect(-12,-28,24,5);
- ctx.fillStyle='#c92335';ctx.fillRect(-14,-23,28,24);ctx.fillStyle='#f4f4f4';ctx.fillRect(-14,-4,28,5);ctx.fillStyle='#e8bb87';ctx.fillRect(-19,-18+step,7,15);ctx.fillRect(12,-18-step,7,15);ctx.fillStyle='#d92337';ctx.beginPath();ctx.moveTo(-13,-43);ctx.lineTo(-6,-60);ctx.lineTo(8,-60);ctx.lineTo(15,-43);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-15,-45,30,6);ctx.beginPath();ctx.arc(9,-60,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(3,-38,2,2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-23,8,0,Math.PI);ctx.fill();ctx.restore();}
- function draw(t,dt){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#07152e');sky.addColorStop(.55,'#17385b');sky.addColorStop(1,'#49627b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant snowy mountains and layered city skyline
- ctx.fillStyle='#243e5c';ctx.beginPath();ctx.moveTo(0,280);for(let x=0;x<=W;x+=80)ctx.lineTo(x,220+Math.sin(x*.017)*24);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
- for(let layer=0;layer<2;layer++)for(let i=-1;i<18;i++){const speed=layer?.19:.09,bx=i*(layer?85:115)-(world*speed%(layer?85:115)),bh=70+((i*47+layer*29)%105);ctx.fillStyle=layer?'#142b47':'#10223d';ctx.fillRect(bx,groundY-bh-8,layer?65:80,bh);for(let wy=groundY-bh+10;wy<groundY-20;wy+=19)for(let wx=bx+10;wx<bx+(layer?55:70);wx+=19){ctx.fillStyle=(i+Math.floor(wy))%3?'#ffd98a99':'#b5e7ff66';ctx.fillRect(wx,wy,7,9);}}
- // moon, stars and falling snow
- ctx.fillStyle='#f9e9b5';ctx.beginPath();ctx.arc(800,78,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d6e8ff';for(let i=0;i<95;i++){const sx=(i*173-world*.08)%W,sy=(i*71+t*.018*(i%3+1))%H;ctx.globalAlpha=.35+(i%4)*.15;ctx.fillRect((sx+W)%W,sy,2,4);}ctx.globalAlpha=1;
- // rooftops with brickwork and snow
- for(const r of roofs){const x=r.x-world;if(x+r.w<-20||x>W+20)continue;ctx.fillStyle='#26394f';ctx.fillRect(x,r.y,r.w,H-r.y);ctx.fillStyle='#dcecff';ctx.fillRect(x,r.y-8,r.w,8);ctx.fillStyle='#9bb8d0';for(let q=x+10;q<x+r.w;q+=36){ctx.fillStyle='#172b42';ctx.fillRect(q,r.y+18,22,3);ctx.fillStyle='#9bb8d0';ctx.fillRect(q+5,r.y+34,12,2);}}
- // lit chimneys
- chimneys.forEach(ch=>{const x=ch.x-world;if(x<-40||x>W+40)return;ctx.fillStyle='#813b3b';ctx.fillRect(x-12,ch.y-38,24,38);ctx.fillStyle='#e7a39a';ctx.fillRect(x-15,ch.y-42,30,8);ctx.fillStyle='#4d2934';ctx.fillRect(x-7,ch.y-35,14,5);ctx.fillStyle='#fff';ctx.fillRect(x-16,ch.y-44,32,3);});
- // obstacles: hanging garlands need ducking; snow-covered roof vents need jumping
- hazards.forEach(h=>{const x=h.x-world;if(x<-50||x>W+50)return;if(h.type==='overhead'){ctx.strokeStyle='#477b62';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x-27,h.y-24);ctx.quadraticCurveTo(x,h.y+10,x+27,h.y-24);ctx.stroke();ctx.fillStyle='#e1f1ff';ctx.beginPath();ctx.arc(x,h.y-1,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d63b4d';ctx.beginPath();ctx.arc(x,h.y-1,4,0,Math.PI*2);ctx.fill();}else{ctx.fillStyle='#657b91';ctx.fillRect(x-18,h.y-23,36,23);ctx.fillStyle='#dcecff';ctx.fillRect(x-21,h.y-27,42,7);ctx.fillStyle='#35495e';ctx.fillRect(x-8,h.y-18,16,13);}});
- gifts.forEach(g=>{g.y+=g.vy*dt;g.vy+=420*dt;ctx.font='23px sans-serif';ctx.fillText('🎁',g.x-world,g.y);});particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color||'#ffdf7c';ctx.fillRect(p.x-world,p.y,4,4);ctx.globalAlpha=1;});
- if(boosting){for(let i=0;i<5;i++){ctx.globalAlpha=.25;ctx.fillStyle='#6ceaff';ctx.fillRect(playerX-55-i*17,py-22+(i%3)*9,28,3);}ctx.globalAlpha=1;}drawSanta(playerX,py,t);
- ctx.fillStyle='#ffffffdd';ctx.font='bold 13px system-ui';ctx.fillText(dead?'RUN OVER — PRESS RESTART':'JUMP OVER VENTS · DUCK UNDER GARLANDS · BOOST TO SPEED UP',22,28);
- if(invulnerable>0){ctx.strokeStyle='#ffe07a';ctx.lineWidth=3;ctx.strokeRect(playerX-25,py-65,50,68);}
+ function drawSanta(x,y,t){
+  ctx.save();ctx.translate(x,y);const step=ground&&!duck?Math.sin(t/62)*4:0;
+  if(invulnerable>0&&Math.floor(t/90)%2===0)ctx.globalAlpha=.45;
+  ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(-8,-3+step,10,5,0,0,Math.PI*2);ctx.ellipse(9,-3-step,10,5,0,0,Math.PI*2);ctx.fill();
+  if(duck){ctx.fillStyle='#7e1728';ctx.beginPath();ctx.ellipse(-1,-17,27,13,-.08,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c92335';ctx.beginPath();ctx.ellipse(0,-21,23,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f1c29b';ctx.beginPath();ctx.arc(17,-19,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d92337';ctx.beginPath();ctx.moveTo(8,-27);ctx.lineTo(17,-42);ctx.lineTo(28,-26);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(7,-29,23,5);ctx.restore();return;}
+  ctx.fillStyle='#171d2b';ctx.fillRect(-14,-22+step,28,20);ctx.fillStyle='#c92335';ctx.fillRect(-15,-25,30,23);ctx.fillStyle='#f4f4f4';ctx.fillRect(-15,-5,30,6);ctx.fillStyle='#e8bb87';ctx.fillRect(-20,-19+step,7,14);ctx.fillRect(13,-19-step,7,14);
+  ctx.fillStyle='#f1c29b';ctx.beginPath();ctx.arc(0,-37,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-29,11,0,Math.PI);ctx.fill();ctx.fillRect(-12,-30,24,5);
+  ctx.fillStyle='#b7192d';ctx.beginPath();ctx.moveTo(-13,-45);ctx.lineTo(-6,-62);ctx.lineTo(8,-62);ctx.lineTo(15,-45);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-15,-47,30,6);ctx.beginPath();ctx.arc(9,-62,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(3,-40,2,2);ctx.fillRect(-5,-40,2,2);ctx.restore();
  }
- function frame(ts){if(dead)return;const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(boosting&&boost>=18)boost-=48*dt;else{boosting=false;boost+=12*dt;}updateBoost();const speed=boosting?385:225;world+=speed*dt;const wx=world+playerX,previous=py;vy+=1550*dt;py+=vy*dt;const r=roofAt(wx+5);if(r&&previous<=r.y&&py>=r.y&&vy>=0){py=r.y;vy=0;ground=true;}else ground=false;if(ground&&duck){}if(invulnerable>0)invulnerable=Math.max(0,invulnerable-dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.textContent='Keep going, Santa!';}
- if(py>H+30){loseLife('You missed the rooftop!');}
- hazards.forEach(h=>{if(h.hit||Math.abs(wx-h.x)>22)return;const hit=h.type==='overhead'?(!duck&&py<h.y+25&&py>h.y-90):(ground&&py>h.y-65);if(hit&&invulnerable<=0){h.hit=true;loseLife(h.type==='overhead'?'Duck under the Christmas garland!':'Jump over the rooftop vent!');}});
- chimneys.forEach(ch=>{if(!delivered.has(ch.id)&&Math.abs(wx-ch.x)<23&&ground&&Math.abs(py-ch.y)<18){delivered.add(ch.id);score++;scoreEl.textContent=score;boost+=20;updateBoost();gifts.push({x:ch.x,y:ch.y-30,vy:-145});for(let n=0;n<12;n++)particles.push({x:ch.x,y:ch.y-30,vx:(Math.random()-.5)*125,vy:-Math.random()*150,life:.8,color:n%2?'#ffdf7c':'#9ceaff'});say('🎁 Delivery complete! +20% BOOST');}});
- gifts=gifts.filter(g=>g.y<H+20);particles=particles.filter(p=>p.life>0);distEl.textContent=Math.floor(world/10)+'m';draw(ts,dt);if(!dead)raf=requestAnimationFrame(frame);}
- function loseLife(message){if(invulnerable>0)return;lives--;livesEl.textContent=lives;invulnerable=1.25;world=Math.max(0,world-110);vy=-210;ground=false;duck=false;boosting=false;say('💫 '+message);if(lives<=0){dead=true;boosting=false;say('Santa ran out of lives — press RESTART');}}
- function start(){cancelAnimationFrame(raf);reset();last=performance.now();raf=requestAnimationFrame(frame);}
+ function draw(t,dt){
+  ctx.clearRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#050d20');sky.addColorStop(.48,'#142e50');sky.addColorStop(1,'#647d96');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // distant mountain silhouettes and moonlit haze
+  ctx.fillStyle='#1b304d';ctx.beginPath();ctx.moveTo(0,300);for(let x=0;x<=W;x+=55)ctx.lineTo(x,210+Math.sin(x*.013+2)*31+Math.sin(x*.031)*12);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  const moonGlow=ctx.createRadialGradient(790,85,12,790,85,150);moonGlow.addColorStop(0,'#fff1c766');moonGlow.addColorStop(1,'#fff1c700');ctx.fillStyle=moonGlow;ctx.fillRect(630,0,330,250);
+  ctx.fillStyle='#fff0c9';ctx.beginPath();ctx.arc(790,82,27,0,Math.PI*2);ctx.fill();
+  for(let layer=0;layer<2;layer++)for(let i=-1;i<15;i++){const unit=layer?92:128,bx=i*unit-(world*(layer?.16:.075)%unit),bh=65+((i*47+layer*29+400)%115);ctx.fillStyle=layer?'#10233c':'#0b1b32';ctx.fillRect(bx,390-bh,layer?70:94,bh);for(let wy=402-bh;wy<380;wy+=20)for(let wx=bx+10;wx<bx+(layer?62:85);wx+=21){ctx.fillStyle=(i+Math.floor(wy))%3?'#ffd98a88':'#b5e7ff55';ctx.fillRect(wx,wy,7,9);}}
+  // snow layers with slower distant flakes
+  for(let i=0;i<70;i++){const sx=(i*173-world*(i%2?.11:.035)+W*10)%(W+20),sy=(i*71+t*(i%3+1)*.025)%H;ctx.globalAlpha=.3+(i%4)*.13;ctx.fillStyle='#eaf6ff';ctx.fillRect(sx,sy,i%5===0?3:2,i%5===0?5:3);}ctx.globalAlpha=1;
+  // Only draw nearby rooftops and objects; this keeps long runs smooth.
+  let n=firstVisible(roofs);for(;n<roofs.length&&roofs[n].x<world+W+80;n++){const r=roofs[n],x=r.x-world;ctx.fillStyle='#26394f';ctx.fillRect(x,r.y,r.w,H-r.y);ctx.fillStyle='#dcecff';ctx.fillRect(x,r.y-8,r.w,8);ctx.fillStyle='#9bb8d0';for(let q=x+10;q<x+r.w;q+=34){ctx.fillStyle='#172b42';ctx.fillRect(q,r.y+18,21,3);ctx.fillStyle='#9bb8d0';ctx.fillRect(q+5,r.y+34,12,2);}}
+  n=firstVisible(chimneys);for(;n<chimneys.length&&chimneys[n].x<world+W+50;n++){const ch=chimneys[n],x=ch.x-world;ctx.fillStyle='#813b3b';ctx.fillRect(x-12,ch.y-38,24,38);ctx.fillStyle='#e7a39a';ctx.fillRect(x-15,ch.y-42,30,8);ctx.fillStyle='#4d2934';ctx.fillRect(x-7,ch.y-35,14,5);ctx.fillStyle='#fff';ctx.fillRect(x-16,ch.y-44,32,3);}
+  n=firstVisible(hazards);for(;n<hazards.length&&hazards[n].x<world+W+50;n++){const h=hazards[n],x=h.x-world;if(h.type==='overhead'){ctx.strokeStyle='#477b62';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x-27,h.y-65);ctx.quadraticCurveTo(x,h.y-38,x+27,h.y-65);ctx.stroke();ctx.fillStyle='#e1f1ff';ctx.beginPath();ctx.arc(x,h.y-50,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d63b4d';ctx.beginPath();ctx.arc(x,h.y-50,4,0,Math.PI*2);ctx.fill();}else{ctx.fillStyle='#657b91';ctx.fillRect(x-18,h.y-25,36,25);ctx.fillStyle='#dcecff';ctx.fillRect(x-21,h.y-29,42,7);ctx.fillStyle='#35495e';ctx.fillRect(x-8,h.y-19,16,13);}}
+  gifts.forEach(g=>{g.y+=g.vy*dt;g.vy+=420*dt;ctx.font='23px sans-serif';ctx.fillText('🎁',g.x-world,g.y);});
+  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x-world,p.y,4,4);});ctx.globalAlpha=1;
+  if(boosting){for(let i=0;i<5;i++){ctx.globalAlpha=.22;ctx.fillStyle='#6ceaff';ctx.fillRect(playerX-55-i*17,py-22+(i%3)*9,28,3);}ctx.globalAlpha=1;}
+  drawSanta(playerX,py,t);
+  const vignette=ctx.createRadialGradient(W/2,H/2,140,W/2,H/2,560);vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#02071388');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffffffdd';ctx.font='bold 13px system-ui';ctx.fillText(dead?'RUN OVER — PRESS RESTART':'JUMP OVER VENTS · DUCK UNDER GARLANDS · BOOST TO SPEED UP',22,28);
+  if(invulnerable>0){ctx.strokeStyle='#ffe07a';ctx.lineWidth=3;ctx.strokeRect(playerX-25,py-65,50,68);}
+ }
+ function respawn(message){
+  if(invulnerable>0||dead)return;
+  lives--;livesEl.textContent=lives;boosting=false;duck=false;
+  if(lives<=0){dead=true;say('🎄 Run over! Press RESTART to try again.');return;}
+  resetRun(true);invulnerable=1.6;say('💫 '+message+' Back to the start — '+lives+' lives left!');
+ }
+ function frame(ts){
+  if(dead)return;const dt=Math.min(.025,(ts-last)/1000||0);last=ts;elapsed+=dt;
+  if(boosting&&boost>=18)boost-=48*dt;else{boosting=false;boost+=13*dt;}updateBoost();
+  const speed=(boosting?350:215)+Math.min(75,elapsed*1.1);world+=speed*dt;
+  const wx=world+playerX,previous=py;vy+=1550*dt;py+=vy*dt;
+  const r=roofAt(wx+5);if(r&&previous<=r.y&&py>=r.y&&vy>=0){py=r.y;vy=0;ground=true;}else ground=false;
+  if(invulnerable>0)invulnerable=Math.max(0,invulnerable-dt);
+  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.textContent='Keep going, Santa!';}
+  if(py>H+30){respawn('You missed the rooftop!');}
+  if(!dead){let i=firstVisible(hazards);for(;i<hazards.length&&hazards[i].x<wx+55;i++){const h=hazards[i];if(h.hit||h.x<wx-35)continue;const near=Math.abs(wx-h.x)<27;const playerTop=py-(duck?29:62),playerBottom=py;const vertical=playerTop<h.y-35&&playerBottom>h.y-78;const hit=h.type==='overhead'?(!duck&&near&&vertical):(ground&&near&&Math.abs(py-h.y)<12);if(hit&&invulnerable<=0){h.hit=true;respawn(h.type==='overhead'?'You hit a low Christmas garland!':'You hit a rooftop vent!');break;}}}
+  if(!dead){let i=firstVisible(chimneys);for(;i<chimneys.length&&chimneys[i].x<wx+26;i++){const ch=chimneys[i];if(!delivered.has(ch.id)&&Math.abs(wx-ch.x)<22&&ground&&Math.abs(py-ch.y)<12){delivered.add(ch.id);score++;scoreEl.textContent=score;boost=Math.min(100,boost+18);updateBoost();gifts.push({x:ch.x,y:ch.y-30,vy:-145});for(let n=0;n<9;n++)particles.push({x:ch.x,y:ch.y-30,vx:(Math.random()-.5)*125,vy:-Math.random()*150,life:.8,color:n%2?'#ffdf7c':'#9ceaff'});say('🎁 Delivery complete! +18% BOOST');}}}
+  gifts=gifts.filter(g=>g.y<H+20);particles=particles.filter(p=>p.life>0);distEl.textContent=Math.floor(world/10)+'m';draw(ts,dt);if(!dead)raf=requestAnimationFrame(frame);
+ }
+ function start(){cancelAnimationFrame(raf);resetRun(false);last=performance.now();raf=requestAnimationFrame(frame);}
  const jumpBtn=document.getElementById('santaJump'),duckBtn=document.getElementById('santaDuck'),boostBtn=document.getElementById('santaBoost');
  jumpBtn.addEventListener('click',jump);document.getElementById('santaRestart').addEventListener('click',start);duckBtn.addEventListener('pointerdown',()=>setDuck(true));['pointerup','pointerleave','pointercancel'].forEach(e=>duckBtn.addEventListener(e,()=>setDuck(false)));boostBtn.addEventListener('pointerdown',()=>setBoost(true));['pointerup','pointerleave','pointercancel'].forEach(e=>boostBtn.addEventListener(e,()=>setBoost(false)));canvas.addEventListener('pointerdown',jump);window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);start();santaCleanup=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);};
 }
