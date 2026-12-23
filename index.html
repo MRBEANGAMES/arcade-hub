@@ -430,16 +430,8 @@ body :is(button,a,[role="button"],.game):focus:not(:focus-visible){outline:none!
 <div class="game" data-category="Arcade" data-name="Subway Skaters" onclick="play('subway')"><div class="thumb art-subway"><span class="subway-art">🛹</span><span class="art-label">CITY RUN / 04</span></div><h3>SUBWAY SKATERS</h3><p>Arcade · Dodge trains and grab coins</p></div>
 
 <div class="game" data-category="Arcade" data-name="Jumpy Bird" onclick="play('jumpy')"><div class="thumb art-jumpy"><span class="jumpy-bird">🐤</span><span class="jumpy-pipe"></span><span class="art-label">SKY SURVIVAL / 07</span></div><h3>JUMPY BIRD</h3><p>Arcade · Flap through the gaps and beat your best score</p></div>
-<div class="game" data-category="Arcade" data-name="Neon Rush" onclick="play('arc-run')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🏃<span class="art-label">ENDLESS RUN / 08</span></div><h3>NEON RUSH</h3><p>Arcade · Switch lanes, jump and dodge the traffic.</p></div>
-<div class="game" data-category="Arcade" data-name="Pulse Jumper" onclick="play('arc-pulse')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">⚡<span class="art-label">RHYTHM PLATFORMER / 09</span></div><h3>PULSE JUMPER</h3><p>Arcade · Time your jumps through a glowing obstacle course.</p></div>
-<div class="game" data-category="Arcade" data-name="Skybound" onclick="play('arc-sky')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">☁️<span class="art-label">VERTICAL ARCADE / 10</span></div><h3>SKYBOUND</h3><p>Arcade · Bounce between platforms and climb higher.</p></div>
-<div class="game" data-category="Arcade" data-name="Drift Circuit" onclick="play('arc-drift')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🏎️<span class="art-label">ARCADE RACING / 11</span></div><h3>DRIFT CIRCUIT</h3><p>Arcade · Race around a circuit and beat the clock.</p></div>
-<div class="game" data-category="Arcade" data-name="Goal Rush" onclick="play('arc-goal')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">⚽<span class="art-label">FOOTBALL CHALLENGE / 12</span></div><h3>GOAL RUSH</h3><p>Arcade · Time your shots and beat the moving keeper.</p></div>
-<div class="game" data-category="Arcade" data-name="Wave Rider" onclick="play('arc-wave')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🏄<span class="art-label">SURF RUN / 13</span></div><h3>WAVE RIDER</h3><p>Arcade · Ride the wave, jump gaps and avoid hazards.</p></div>
-<div class="game" data-category="Arcade" data-name="Orbit Dodge" onclick="play('arc-orbit')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🪐<span class="art-label">SPACE SURVIVAL / 14</span></div><h3>ORBIT DODGE</h3><p>Arcade · Pilot through space, dodge asteroids and collect stars.</p></div>
-<div class="game" data-category="Arcade" data-name="Tower Climber" onclick="play('arc-tower')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🧗<span class="art-label">PRECISION PLATFORMER / 15</span></div><h3>TOWER CLIMBER</h3><p>Arcade · Jump between ledges and reach the top.</p></div>
-<div class="game" data-category="Arcade" data-name="Hoop Hero" onclick="play('arc-hoop')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🏀<span class="art-label">BASKETBALL ARCADE / 16</span></div><h3>HOOP HERO</h3><p>Arcade · Perfect your timing and sink streaks of shots.</p></div>
-<div class="game" data-category="Arcade" data-name="Rocket Rally" onclick="play('arc-rocket')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(135deg,#17284c,#5540a7);font-size:48px">🚀<span class="art-label">FLIGHT ARCADE / 17</span></div><h3>ROCKET RALLY</h3><p>Arcade · Fly through rings while avoiding obstacles.</p></div>
+<div class="game" data-category="Arcade" data-name="Skybound" onclick="play('arc-sky')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(145deg,#79b8df,#244b70);font-size:48px">🏔️<span class="art-label">MOUNTAIN CLIMB / 08</span></div><h3>SKYBOUND</h3><p>Arcade · Climb floating mountain platforms and stay aloft.</p></div>
+<div class="game" data-category="Arcade" data-name="Drift Circuit" onclick="play('arc-drift')"><div class="thumb" style="display:grid;place-items:center;background:linear-gradient(145deg,#34465c,#141d2b);font-size:48px">🏎️<span class="art-label">STREET RACING / 09</span></div><h3>DRIFT CIRCUIT</h3><p>Arcade · Weave through traffic on a fast downhill road.</p></div>
 
 </div>
 <div id="player">
@@ -818,86 +810,115 @@ subwayCleanup=()=>{document.querySelectorAll('.subway-character-preview').forEac
 let jumpyCleanup=null;
 
 function startArcadeGame(area,mode){
- const games={
- run:{name:'NEON RUSH',help:'← → or A / D to switch lanes. SPACE / ↑ to jump. Dodge barriers and collect stars.'},
- pulse:{name:'PULSE JUMPER',help:'SPACE, ↑ or tap to jump. The runner moves automatically — survive the beat.'},
- sky:{name:'SKYBOUND',help:'Use ← → or A / D to steer. Land on platforms and keep climbing.'},
- drift:{name:'DRIFT CIRCUIT',help:'Use ← → or A / D to steer around the circuit. Collect rings and avoid the barriers.'},
- goal:{name:'GOAL RUSH',help:'Tap or press SPACE when the power meter is in the green zone to shoot past the keeper.'},
- wave:{name:'WAVE RIDER',help:'SPACE / ↑ or tap to jump over rocks and gaps. Keep riding for a high score.'},
- orbit:{name:'ORBIT DODGE',help:'Move with ← → ↑ ↓ or WASD. Avoid asteroids and collect glowing stars.'},
- tower:{name:'TOWER CLIMBER',help:'Use ← → or A / D to jump between platforms. SPACE / ↑ jumps.'},
- hoop:{name:'HOOP HERO',help:'Press SPACE or tap when the moving marker is in the green zone to score a basket.'},
- rocket:{name:'ROCKET RALLY',help:'Use ↑ ↓ or W / S to steer. Fly through rings and avoid the floating rocks.'}
- };
- const game=games[mode];if(!game){area.textContent='Game unavailable.';return;}
- area.innerHTML='<div style="max-width:900px;margin:auto;padding:12px;background:linear-gradient(145deg,#111b35,#080d1c);border:1px solid #ffffff22;border-radius:16px;color:white;font-family:system-ui"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 4px 10px"><div><div style="font-size:10px;letter-spacing:2px;color:#8fa8ff;font-weight:900">PIXEL DASH ARCADE</div><h2 style="margin:3px 0;font-size:clamp(22px,4vw,30px)">'+game.name+'</h2><div style="color:#c5d2e9;font-size:12px">'+game.help+'</div></div><div style="text-align:right;font-size:12px;color:#b8c6e5">SCORE <b id="arcScore" style="font-size:25px;color:#fff">0</b><br>BEST <b id="arcBest">0</b></div></div><canvas id="arcCanvas" width="800" height="450" style="display:block;width:100%;max-width:800px;margin:auto;border-radius:12px;background:#101a32;touch-action:none"></canvas><div id="arcStatus" style="text-align:center;min-height:24px;padding:7px;color:#ffe28a;font-weight:800;font-size:13px">Press START to play</div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button id="arcStart" style="background:#7868ff;color:white;border:0;border-radius:9px;padding:11px 22px;font-weight:900;cursor:pointer">▶ START GAME</button><span style="color:#91a2c4;font-size:11px;align-self:center">Best score saves on this device.</span></div><div style="display:flex;justify-content:center;gap:8px;margin-top:10px"><button data-key="left" style="background:#263a5c;color:white;border:0;border-radius:9px;padding:10px 20px;font-size:18px">◀</button><button data-key="jump" style="background:#263a5c;color:white;border:0;border-radius:9px;padding:10px 24px;font-weight:900">JUMP / ACTION</button><button data-key="right" style="background:#263a5c;color:white;border:0;border-radius:9px;padding:10px 20px;font-size:18px">▶</button></div></div>';
- const canvas=document.getElementById('arcCanvas'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('arcScore'),bestEl=document.getElementById('arcBest'),status=document.getElementById('arcStatus'),startBtn=document.getElementById('arcStart');
- const keyState={},bestKey='pdArcBest_'+mode;let best=Number(localStorage.getItem(bestKey)||0),score=0,running=false,ended=false,raf=0,last=0,elapsed=0,spawn=0,objects=[],particles=[],player={},meter=0,meterDir=1,rounds=0;
+ const isSky=mode==='sky',name=isSky?'SKYBOUND':'DRIFT CIRCUIT';
+ if(!isSky&&mode!=='drift'){area.textContent='Game unavailable.';return;}
+ const help=isSky?'Climb from platform to platform. Use the on-screen LEFT, RIGHT and JUMP controls.':'Steer through the road traffic. Use the on-screen LEFT and RIGHT controls; hold BRAKE to slow down.';
+ area.innerHTML='<div style="max-width:900px;margin:auto;padding:10px;background:linear-gradient(145deg,#101b2b,#080e19);border:1px solid #ffffff24;border-radius:16px;color:white;font-family:system-ui"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 5px 10px"><div><div style="font-size:10px;letter-spacing:2px;color:#a9c9ed;font-weight:900">PIXEL DASH ARCADE</div><h2 style="margin:2px 0;font-size:clamp(22px,4vw,30px)">'+name+'</h2><div style="color:#c5d2e9;font-size:12px">'+help+'</div></div><div style="text-align:right;font-size:12px;color:#b8c6e5">SCORE <b id="arcScore" style="font-size:25px;color:#fff">0</b><br>BEST <b id="arcBest">0</b></div></div><canvas id="arcCanvas" width="800" height="480" aria-label="'+name+' game area" style="display:block;width:100%;max-width:800px;margin:auto;border-radius:12px;background:#15243a;touch-action:none;cursor:pointer"></canvas><div id="arcStatus" role="status" style="text-align:center;min-height:22px;padding:5px;color:#ffe28a;font-weight:800;font-size:12px">Tap the START button inside the game to begin.</div><div style="text-align:center;color:#8294b1;font-size:10px">Sound effects are on · Use the controls inside the game screen</div></div>';
+ const canvas=document.getElementById('arcCanvas'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('arcScore'),bestEl=document.getElementById('arcBest'),status=document.getElementById('arcStatus');
+ const keyState={};let best=Number(localStorage.getItem('pdArcBest_'+mode)||0),score=0,running=false,ended=false,raf=0,last=0,elapsed=0,spawn=0,objects=[],platforms=[],player={},camera=0,braking=false,steer=0,soundOn=true,audio=null,mutedLabel='';
  bestEl.textContent=best;
- const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function sfx(type){
+  if(!soundOn)return;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;const tones={jump:[420,660],land:[180,110],coin:[720,980],crash:[150,55],click:[340,440],engine:[95,130],drift:[240,170]};const t=tones[type]||tones.click;o.type=type==='engine'?'sawtooth':'sine';o.frequency.setValueAtTime(t[0],now);o.frequency.exponentialRampToValueAtTime(Math.max(40,t[1]),now+.12);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(type==='crash'?.16:.075,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.18);o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+.19);}catch(e){}
+ }
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+ function add(n){score+=n;scoreEl.textContent=Math.floor(score);if(score>best){best=Math.floor(score);bestEl.textContent=best;localStorage.setItem('pdArcBest_'+mode,String(best));}}
  function reset(){
-  score=0;elapsed=0;spawn=0;objects=[];particles=[];rounds=0;meter=0;meterDir=1;ended=false;scoreEl.textContent='0';status.textContent=game.help;
-  player={x:400,y:350,vx:0,vy:0,lane:1,ground:true,jump:0,angle:0};
-  if(mode==='sky'||mode==='tower'){player.y=350;for(let i=0;i<7;i++)objects.push({type:'platform',x:rand(70,680),y:390-i*65,w:rand(90,140),h:12});}
-  if(mode==='drift'){player.x=400;player.y=365;}
+  score=0;elapsed=0;spawn=0;objects=[];camera=0;steer=0;braking=false;ended=false;running=false;scoreEl.textContent='0';
+  if(isSky){player={x:400,y:340,vy:0,onGround:true,frame:0};platforms=[{x:305,y:390,w:190},{x:390,y:300,w:130},{x:245,y:210,w:130},{x:390,y:120,w:130},{x:255,y:30,w:130},{x:390,y:-60,w:130}];}
+  else{player={x:400,y:335,angle:0};for(let i=0;i<5;i++)objects.push({x:rand(270,530),y:-100-i*155,type:Math.random()<.75?'car':'cone',lane:0});}
   draw();
  }
- function add(n){score+=n;scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem(bestKey,String(best));}}
- function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
- function spawnObject(){
-  if(mode==='run'||mode==='wave'||mode==='pulse'){const lane=Math.floor(rand(0,3));objects.push({type:Math.random()<.72?'obstacle':'star',x:(mode==='run'?[136,376,616][lane]:136),y:-50,w:mode==='pulse'?34:48,h:mode==='pulse'?42:48,lane,passed:false});}
-  if(mode==='sky'||mode==='tower'){objects.push({type:'platform',x:rand(40,690),y:-20,w:rand(85,145),h:12});}
-  if(mode==='orbit'||mode==='rocket'){objects.push({type:Math.random()<.72?'rock':'star',x:rand(35,740),y:-45,w:rand(25,48),h:rand(25,48),vx:rand(-35,35)});}
-  if(mode==='drift'){objects.push({type:Math.random()<.65?'cone':'ring',x:rand(270,530),y:-35,w:34,h:34});}
- }
- function action(){
-  if(!running){if(ended)reset();start();return;}
-  if(mode==='goal'||mode==='hoop'){const sweet=mode==='goal'?(meter>.38&&meter<.62):(meter>.42&&meter<.58);rounds++;if(sweet){add(mode==='goal'?30:25);status.textContent=mode==='goal'?'GOAL! Top corner!':'SWISH! Perfect shot!';}else{status.textContent='So close! Try timing the green zone.';}meter=0;objects.push({type:'flash',x:400,y:200,w:1,h:1,life:35});if(rounds>=8){finish('Round complete! Final score: '+score);}}
-  else if(mode==='pulse'||mode==='wave'||mode==='run'){if(player.ground){player.vy=-590;player.ground=false;}}
-  else if(mode==='sky'||mode==='tower'){if(player.ground){player.vy=-560;player.ground=false;}}
- }
- function start(){reset();running=true;ended=false;startBtn.textContent='↻ RESTART';status.textContent='Go!';last=performance.now();raf=requestAnimationFrame(loop);}
- function finish(msg){running=false;ended=true;status.textContent=msg+' Press restart to try again.';startBtn.textContent='↻ PLAY AGAIN';}
+ function start(){reset();running=true;ended=false;status.textContent=isSky?'Climb as high as you can!':'Watch the road and weave through traffic!';last=performance.now();sfx('engine');raf=requestAnimationFrame(loop);}
+ function finish(msg){if(!running)return;running=false;ended=true;sfx('crash');status.textContent=msg+' Tap PLAY AGAIN inside the game.';draw();}
+ function jump(){if(!running){if(ended||!running)start();return;}if(isSky&&player.onGround){player.vy=-610;player.onGround=false;sfx('jump');}}
  function update(dt){
-  elapsed+=dt;spawn+=dt;const interval=mode==='pulse'?.92:mode==='run'||mode==='wave'?1.05:mode==='sky'||mode==='tower'?1.0:mode==='orbit'||mode==='rocket'?.72:mode==='drift'?.9:99;
-  if(spawn>interval){spawn=0;spawnObject();}
-  if(mode==='goal'||mode==='hoop'){meter+=meterDir*dt*(mode==='goal'?1.25:1.45);if(meter>1){meter=1;meterDir=-1;}if(meter<0){meter=0;meterDir=1;}return;}
-  const left=keyState.ArrowLeft||keyState.a||keyState.A,right=keyState.ArrowRight||keyState.d||keyState.D,up=keyState.ArrowUp||keyState.w||keyState.W,down=keyState.ArrowDown||keyState.s||keyState.S;
-  if(mode==='run'){if(left)player.lane=Math.max(0,player.lane-1);if(right)player.lane=Math.min(2,player.lane+1);player.x+=(160+player.lane*240-player.x)*Math.min(1,dt*12);player.y=340;if(!player.ground){player.vy+=1450*dt;player.y+=player.vy*dt;if(player.y>=340){player.y=340;player.vy=0;player.ground=true;}}}
-  if(mode==='pulse'||mode==='wave'){player.x=160;player.vy+=1500*dt;player.y+=player.vy*dt;if(player.y>=350){player.y=350;player.vy=0;player.ground=true;}}
-  if(mode==='sky'||mode==='tower'){player.vx=(right?260:left?-260:0);player.x=clamp(player.x+player.vx*dt,20,750);player.vy+=1050*dt;player.y+=player.vy*dt;if(player.vy>0){objects.forEach(o=>{if(o.type==='platform'&&player.x+28>o.x&&player.x<o.x+o.w&&player.y+28>=o.y&&player.y+28<=o.y+o.h+player.vy*dt){player.y=o.y-28;player.vy=0;player.ground=true;add(1);}});}if(player.y>460)finish('You fell!');if(player.y<140){objects.forEach(o=>{if(o.type==='platform')o.y+=220*dt;});player.y=140;add(1);}}
-  if(mode==='drift'){player.x=clamp(player.x+(right?300:left?-300:0)*dt,245,555);player.y=355;add(dt>0?0:0);}
-  if(mode==='orbit'||mode==='rocket'){player.x=clamp(player.x+(right?300:left?-300:0)*dt,15,750);player.y=clamp(player.y+(down?260:up?-260:0)*dt,20,405);}
-  objects.forEach(o=>{if(o.type==='platform'){if(mode==='sky'||mode==='tower')return;}else{o.y+=(mode==='drift'?250:mode==='pulse'?330:mode==='wave'?290:mode==='run'?300:mode==='orbit'?240:270)*dt;if(o.vx)o.x+=o.vx*dt;}});
-  objects=objects.filter(o=>o.y<490);
-  const px=player.x,py=player.y;
-  objects.forEach(o=>{if(o.type==='star'||o.type==='ring'){if(Math.abs((px+20)-(o.x+o.w/2))<35&&Math.abs((py+15)-(o.y+o.h/2))<38){o.y=600;add(5);}}else if(o.type==='obstacle'||o.type==='rock'||o.type==='cone'){let playerBox={x:px-18,y:py-25,w:36,h:48};if(mode==='run')playerBox={x:px-19,y:py-25,w:38,h:50};if(hit(playerBox,o))finish('Crash!');}});
-  if(mode==='drift'){player.y=355;}
-  add(dt*(mode==='run'||mode==='pulse'||mode==='wave'?5:mode==='orbit'||mode==='rocket'?3:mode==='drift'?4:0));
+  elapsed+=dt;
+  if(isSky){
+   const left=keyState.ArrowLeft||keyState.a||keyState.A||steer===-1,right=keyState.ArrowRight||keyState.d||keyState.D||steer===1;
+   player.x=clamp(player.x+(right?300:left?-300:0)*dt,32,768);
+   const oldBottom=player.y+20;player.vy+=1350*dt;player.y+=player.vy*dt;player.onGround=false;
+   if(player.vy>0){for(const p of platforms){if(oldBottom<=p.y+5&&player.y+20>=p.y&&player.x+15>p.x&&player.x-15<p.x+p.w){player.y=p.y-20;player.vy=0;player.onGround=true;add(4);sfx('land');break;}}}
+   if(player.y<170){const shift=170-player.y;player.y=170;camera+=shift;platforms.forEach(p=>p.y+=shift);add(shift*.055);}
+   platforms=platforms.filter(p=>p.y<510);
+   while(platforms.length<7){const top=Math.min(...platforms.map(p=>p.y));const prev=platforms.reduce((a,b)=>a.y<b.y?a:b);platforms.push({x:clamp(prev.x+rand(-185,185),35,635),y:top-85,w:rand(105,145)});}
+   if(player.y>510)finish('You missed the next platform!');
+   player.frame+=dt*10;
+  }else{
+   const left=keyState.ArrowLeft||keyState.a||keyState.A||steer===-1,right=keyState.ArrowRight||keyState.d||keyState.D||steer===1;
+   const speed=braking?170:300;
+   player.x=clamp(player.x+(right?speed:left?-speed:0)*dt,238,562);player.angle+=(right?1:left?-1:0)*dt*1.8;player.angle*=Math.pow(.04,dt);
+   spawn+=dt;if(spawn>1.05){spawn=0;objects.push({x:rand(265,535),y:-60,type:Math.random()<.76?'car':'cone'});}
+   const roadSpeed=braking?190:310;
+   objects.forEach(o=>{o.y+=roadSpeed*dt;if(o.y>280&&o.y<385&&Math.abs(o.x-player.x)<42){finish('You crashed into traffic!');}});
+   objects=objects.filter(o=>o.y<530);
+   add(dt*(braking?2:5));
+  }
+ }
+ function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+ function drawCloud(x,y,s){ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.arc(x,y,18*s,0,Math.PI*2);ctx.arc(x+22*s,y-10*s,24*s,0,Math.PI*2);ctx.arc(x+48*s,y,17*s,0,Math.PI*2);ctx.fill();}
+ function drawSky(){
+  const g=ctx.createLinearGradient(0,0,0,480);g.addColorStop(0,'#5e9fc9');g.addColorStop(.58,'#b8d9e8');g.addColorStop(1,'#e2e4d4');ctx.fillStyle=g;ctx.fillRect(0,0,800,480);
+  ctx.fillStyle='#f5e8b4';ctx.beginPath();ctx.arc(660,76,35,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<5;i++)drawCloud((i*197+80-(elapsed*9)%980+980)%900-40,55+(i%3)*55,.65+(i%2)*.35);
+  ctx.fillStyle='#6d91a0';ctx.beginPath();ctx.moveTo(0,300);for(let x=0;x<=800;x+=80)ctx.lineTo(x,210+Math.sin(x*.018)*45);ctx.lineTo(800,480);ctx.lineTo(0,480);ctx.fill();
+  ctx.fillStyle='#eef2e7';ctx.beginPath();ctx.moveTo(80,270);ctx.lineTo(160,170);ctx.lineTo(215,235);ctx.lineTo(280,145);ctx.lineTo(350,250);ctx.lineTo(430,170);ctx.lineTo(520,275);ctx.fill();
+  ctx.fillStyle='#718d65';ctx.beginPath();ctx.moveTo(0,365);for(let x=0;x<=800;x+=50)ctx.lineTo(x,315+Math.sin(x*.025)*35);ctx.lineTo(800,480);ctx.lineTo(0,480);ctx.fill();
+  platforms.forEach((p,i)=>{ctx.fillStyle='#5d4937';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.w,p.y);ctx.lineTo(p.x+p.w-9,p.y+16);ctx.lineTo(p.x+9,p.y+16);ctx.closePath();ctx.fill();roundRect(p.x,p.y-7,p.w,12,5,'#78a66a','#3f6947');ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(p.x+12,p.y-5,p.w-24,2);for(let t=0;t<3;t++){ctx.fillStyle='#42684a';ctx.beginPath();ctx.arc(p.x+20+t*35,p.y-10,4,0,Math.PI*2);ctx.fill();}});
+  ctx.save();ctx.translate(player.x,player.y+Math.sin(player.frame)*2);
+  ctx.fillStyle='#26394a';ctx.beginPath();ctx.ellipse(0,17,18,5,0,0,Math.PI*2);ctx.fill();
+  roundRect(-11,-17,22,29,7,'#e6a34d','#744c32');roundRect(-9,-29,18,16,6,'#f1c69c','#744c32');ctx.fillStyle='#423b35';ctx.beginPath();ctx.arc(0,-31,10,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-10,-31,20,4);
+  ctx.strokeStyle='#e9c49b';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-9);ctx.lineTo(-17,1);ctx.moveTo(8,-9);ctx.lineTo(17,-1);ctx.stroke();
+  ctx.strokeStyle='#26394a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(-10,20);ctx.moveTo(5,10);ctx.lineTo(10,20);ctx.stroke();ctx.restore();
+  ctx.fillStyle='rgba(15,30,45,.5)';ctx.font='bold 12px system-ui';ctx.fillText('HEIGHT  '+Math.floor(camera/10)+' m',18,27);
+ }
+ function drawCar(x,y,angle,color){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.fillStyle='#111923';roundRect(-22,-31,44,64,10,'#18212c','#05080d');
+  roundRect(-17,-26,34,51,9,color,'#101923');
+  roundRect(-13,-19,26,17,5,'#9bc4d2','#334e61');
+  roundRect(-13,2,26,14,4,'#24394b','#101923');
+  ctx.fillStyle='#fff2c0';ctx.fillRect(-15,-29,9,4);ctx.fillRect(6,-29,9,4);
+  ctx.fillStyle='#e44f4f';ctx.fillRect(-15,27,9,4);ctx.fillRect(6,27,9,4);
+  ctx.fillStyle='#0b1119';ctx.fillRect(-25,-18,5,14);ctx.fillRect(20,-18,5,14);ctx.fillRect(-25,15,5,14);ctx.fillRect(20,15,5,14);
+  ctx.restore();
+ }
+ function drawDrift(){
+  const g=ctx.createLinearGradient(0,0,0,480);g.addColorStop(0,'#8fb1a0');g.addColorStop(1,'#3c654f');ctx.fillStyle=g;ctx.fillRect(0,0,800,480);
+  for(let i=0;i<16;i++){const y=(i*61+elapsed*80)%520-30;for(const x of [80,145,655,720]){ctx.fillStyle='#264b37';ctx.beginPath();ctx.arc(x+Math.sin(i*8)*12,y,19+(i%3)*4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#52794b';ctx.beginPath();ctx.arc(x+Math.sin(i*8)*12-5,y-7,12,0,Math.PI*2);ctx.fill();}}
+  ctx.fillStyle='#777c7d';ctx.beginPath();ctx.moveTo(205,0);ctx.lineTo(595,0);ctx.lineTo(700,480);ctx.lineTo(100,480);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d5d2bd';ctx.beginPath();ctx.moveTo(193,0);ctx.lineTo(205,0);ctx.lineTo(100,480);ctx.lineTo(80,480);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(595,0);ctx.lineTo(607,0);ctx.lineTo(720,480);ctx.lineTo(700,480);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e9e4cb';ctx.lineWidth=5;ctx.setLineDash([35,30]);ctx.lineDashOffset=-(elapsed*(braking?190:310))%65;ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,480);ctx.stroke();ctx.setLineDash([]);
+  objects.forEach(o=>{if(o.type==='car')drawCar(o.x,o.y,0,'#e0a14c');else{ctx.fillStyle='#e6e2d7';ctx.beginPath();ctx.moveTo(o.x,o.y-18);ctx.lineTo(o.x+17,o.y+17);ctx.lineTo(o.x-17,o.y+17);ctx.closePath();ctx.fill();ctx.fillStyle='#e24f45';ctx.fillRect(o.x-8,o.y+6,16,6);}});
+  drawCar(player.x,player.y,player.angle*.7,'#3e9de0');
+  ctx.fillStyle='#f7e5a5';ctx.font='bold 12px system-ui';ctx.fillText('SPEED '+(braking?'SLOW':'FAST'),18,27);
+ }
+ function button(x,y,w,h,label,active=false){roundRect(x,y,w,h,13,active?'#f1b94f':'rgba(12,23,39,.78)',active?'#fff1c2':'rgba(255,255,255,.7)');ctx.fillStyle=active?'#243449':'#fff';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2);ctx.textAlign='left';ctx.textBaseline='alphabetic';}
+ function drawControls(){
+  button(24,382,112,72,'◀ LEFT',steer===-1);button(664,382,112,72,'RIGHT ▶',steer===1);
+  if(isSky)button(337,382,126,72,'⬆ JUMP',false);else button(337,382,126,72,'BRAKE',braking);
+  button(727,14,58,34,soundOn?'♫ ON':'♫ OFF',false);
  }
  function draw(){
-  ctx.clearRect(0,0,800,450);const sky=ctx.createLinearGradient(0,0,0,450);sky.addColorStop(0,'#152c55');sky.addColorStop(1,'#090e20');ctx.fillStyle=sky;ctx.fillRect(0,0,800,450);
-  ctx.globalAlpha=.35;for(let i=0;i<55;i++){ctx.fillStyle='#b8d7ff';ctx.fillRect((i*137)%800,(i*71+elapsed*24)%450,2,2);}ctx.globalAlpha=1;
-  if(mode==='run'){ctx.fillStyle='#273a55';ctx.fillRect(95,0,610,450);for(let x=295;x<700;x+=205){ctx.fillStyle='#8b78ff';ctx.fillRect(x,0,5,450);}ctx.fillStyle='#d9dfff';ctx.fillRect(95,0,5,450);ctx.fillRect(700,0,5,450);}
-  if(mode==='pulse'||mode==='wave'){ctx.fillStyle=mode==='pulse'?'#26304e':'#15566c';ctx.fillRect(0,390,800,60);for(let x=0;x<800;x+=70){ctx.fillStyle='#7c8dff';ctx.fillRect(x,390,28,4);}}
-  if(mode==='drift'){ctx.fillStyle='#26334b';ctx.fillRect(220,0,360,450);ctx.strokeStyle='#d8dff7';ctx.lineWidth=5;ctx.setLineDash([28,24]);ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,450);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#44d9d1';ctx.lineWidth=8;ctx.strokeRect(220,0,360,450);}
-  if(mode==='goal'||mode==='hoop'){ctx.fillStyle='#172b46';ctx.fillRect(70,50,660,330);ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.strokeRect(250,80,300,160);ctx.fillStyle='#fff';ctx.font='bold 18px system-ui';ctx.fillText(mode==='goal'?'GOAL':'HOOP',365,65);ctx.fillStyle='#ffdf7a';ctx.fillRect(150,350,500,14);ctx.fillStyle='#36d7a0';ctx.fillRect(150+meter*500-35,350,70,14);ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.fillText('POWER METER',350,390);ctx.fillStyle='#ff5d72';ctx.beginPath();ctx.arc(400,300,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(mode==='goal'?'⚽':'🏀',386,306);}
-  if(mode==='sky'||mode==='tower'){objects.filter(o=>o.type==='platform').forEach(o=>{ctx.fillStyle='#54d9d2';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#b4fff2';ctx.fillRect(o.x,o.y,o.w,3);});}
-  objects.filter(o=>o.type!=='platform'&&o.type!=='flash').forEach(o=>{if(o.type==='star'||o.type==='ring'){ctx.fillStyle='#ffe078';ctx.beginPath();ctx.arc(o.x+o.w/2,o.y+o.h/2,12,0,Math.PI*2);ctx.fill();}else if(o.type==='obstacle'||o.type==='cone'){ctx.fillStyle='#ff647d';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#ffc0cb';ctx.fillRect(o.x+5,o.y+5,o.w-10,5);}else if(o.type==='rock'){ctx.fillStyle='#8995b3';ctx.beginPath();ctx.arc(o.x+o.w/2,o.y+o.h/2,o.w/2,0,Math.PI*2);ctx.fill();}});
-  if(mode!=='goal'&&mode!=='hoop'){ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle=mode==='drift'?'#50e5da':mode==='orbit'||mode==='rocket'?'#f6d46c':'#a78bfa';if(mode==='drift'){ctx.fillRect(-20,-28,40,56);ctx.fillStyle='#c9f7ff';ctx.fillRect(-13,-20,26,12);}else{ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(20,18);ctx.lineTo(-20,18);ctx.closePath();ctx.fill();}ctx.restore();}
-  if(!running){ctx.fillStyle='#020617aa';ctx.fillRect(0,0,800,450);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.fillText(ended?'GAME OVER':'READY?',400,210);ctx.font='16px system-ui';ctx.fillText('Press START or tap to play',400,245);ctx.textAlign='left';}
+  ctx.clearRect(0,0,800,480);
+  if(isSky)drawSky();else drawDrift();
+  drawControls();
+  if(!running){ctx.fillStyle='rgba(5,12,22,.58)';ctx.fillRect(0,0,800,480);roundRect(235,166,330,150,18,'rgba(13,26,43,.94)','rgba(255,255,255,.65)');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 31px system-ui';ctx.fillText(ended?'TRY AGAIN':'READY?',400,210);ctx.font='14px system-ui';ctx.fillStyle='#cbd8e8';ctx.fillText(ended?(isSky?'You fell from the climb.':'Watch for the traffic!'):'Get ready for the challenge',400,239);button(315,255,170,47,ended?'▶ PLAY AGAIN':'▶ START',true);ctx.textAlign='left';}
  }
- function loop(t){if(!running)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;update(dt);draw();raf=requestAnimationFrame(loop);}
- function onKey(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)){e.preventDefault();}if(mode==='run'&&(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')){player.lane=Math.max(0,player.lane-1);return;}if(mode==='run'&&(e.key==='ArrowRight'||e.key==='d'||e.key==='D')){player.lane=Math.min(2,player.lane+1);return;}keyState[e.key]=true;if(e.key===' '||e.key==='ArrowUp')action();}
+ function loop(t){if(!running)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;update(dt);draw();if(running)raf=requestAnimationFrame(loop);}
+ function pointer(e){
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*480;
+  if(!running){if(x>290&&x<510&&y>245&&y<315){sfx('click');start();}return;}
+  if(x>715&&y<55){soundOn=!soundOn;status.textContent=soundOn?'Sound effects on':'Sound effects muted';if(soundOn)sfx('click');draw();return;}
+  if(y>370){if(x<155)steer=-1;else if(x>645)steer=1;else if(isSky)jump();else braking=true;draw();return;}
+  if(isSky&&y<350&&player.onGround)jump();
+ }
+ function pointerUp(){steer=0;braking=false;}
+ function onKey(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keyState[e.key]=true;if(isSky&&(e.key===' '||e.key==='ArrowUp'))jump();if(!running&&(e.key==='Enter'||e.key===' ')){start();}}
  function offKey(e){keyState[e.key]=false;}
- function pointer(e){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*800,y=(e.clientY-rect.top)/rect.height*450;if(mode==='run'){player.lane=x<266?0:x>533?2:1;}else if(mode==='sky'||mode==='tower'){if(x<400)keyState.ArrowLeft=true;else keyState.ArrowRight=true;}else action();}
- function pointerUp(){keyState.ArrowLeft=false;keyState.ArrowRight=false;}
  canvas.addEventListener('pointerdown',pointer);window.addEventListener('pointerup',pointerUp);window.addEventListener('keydown',onKey);window.addEventListener('keyup',offKey);
- document.querySelectorAll('#gameArea [data-key]').forEach(b=>{const k=b.dataset.key;const down=()=>{if(k==='jump')action();else if(mode==='run')player.lane=clamp(player.lane+(k==='left'?-1:1),0,2);else keyState[k==='left'?'ArrowLeft':'ArrowRight']=true;};const up=()=>{keyState.ArrowLeft=false;keyState.ArrowRight=false;};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);});
- startBtn.addEventListener('click',()=>{if(running){cancelAnimationFrame(raf);running=false;reset();start();}else start();});
- reset();draw();
- arcadeCleanup=()=>{running=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pointer);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);};
+ reset();
+ arcadeCleanup=()=>{running=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pointer);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',offKey);if(audio){audio.close().catch(()=>{});audio=null;}};
 }
 function startJumpyBird(area){
  area.innerHTML='<div class="jumpy-game" style="width:100%;max-width:760px;margin:0 auto;color:#fff;font-family:monospace"><div id="jumpyHud" style="display:none;justify-content:space-between;padding:10px 16px;background:#172b39;border:3px solid #091923;border-bottom:0;font-size:14px;font-weight:900;letter-spacing:1px"><span>SCORE <b id="jumpyScore">0</b></span><span>BEST <b id="jumpyBest">0</b></span><span>COINS <b id="jumpyCoins">0</b></span></div><div id="jumpyStage" style="position:relative;width:100%;border:4px solid #091923;box-shadow:0 5px 0 #07131c;background:#70c5ce;overflow:hidden"><canvas id="jumpyCanvas" width="560" height="420" style="width:100%;height:auto;aspect-ratio:4/3;display:block;image-rendering:auto;touch-action:manipulation"></canvas><div id="jumpyHome" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#10283a18,#10283a50);text-shadow:2px 3px #182333"><div style="font-size:clamp(30px,6vw,49px);font-weight:1000;letter-spacing:3px;color:#fff3a6;-webkit-text-stroke:1px #704323">JUMPY BIRD</div><div style="font-size:11px;letter-spacing:4px;color:#fff;margin:5px 0 24px">FLY • DODGE • SURVIVE</div><div style="display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,34px);width:100%;padding:0 12px;box-sizing:border-box"><button id="jumpyShopOpen" type="button" style="background:#f3b83f;color:#34200c;border:3px solid #704323;box-shadow:0 4px #704323;padding:13px 18px;font:bold 14px monospace">SHOP</button><button id="jumpyPlay" type="button" style="background:#75d34c;color:#12301a;border:4px solid #245b2b;box-shadow:0 6px #173d21;padding:17px 27px;font:bold 21px monospace">▶ PLAY</button><button id="jumpyMapOpen" type="button" style="background:#68c9e8;color:#102b3b;border:3px solid #23536a;box-shadow:0 4px #173d52;padding:13px 18px;font:bold 14px monospace">MAP</button></div><div style="font-size:11px;color:#fff;margin-top:24px">TAP OR PRESS SPACE TO FLY</div></div><div id="jumpyPanel" style="display:none;position:absolute;inset:6%;background:#152c3bf2;border:4px solid #071722;box-shadow:0 5px #071722;padding:14px;box-sizing:border-box;text-align:center;overflow:auto"><div id="jumpyPanelTitle" style="font-size:25px;font-weight:1000;color:#ffe28b;margin:5px 0 14px">SHOP</div><div id="jumpyPanelItems" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div><div id="jumpyPanelNote" style="font-size:11px;color:#d8e8ec;margin:14px 0">Earn coins by passing pipes.</div><button id="jumpyPanelBack" type="button" style="background:#e6a93b;border:3px solid #704323;color:#281b0c;padding:10px 25px;font:bold 14px monospace">BACK</button></div></div><div id="jumpyTip" style="text-align:center;color:#d5e5f0;font-size:12px;font-weight:900;padding:12px 4px">CHOOSE PLAY TO START</div></div>';
