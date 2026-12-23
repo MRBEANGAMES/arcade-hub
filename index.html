@@ -871,33 +871,34 @@ function startSantasTrip(area){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10294c');sky.addColorStop(.45,'#4b789b');sky.addColorStop(1,'#e3c6b0');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   const glow=ctx.createRadialGradient(770,110,10,770,110,260);glow.addColorStop(0,'#ffe8bb99');glow.addColorStop(1,'#ffe8bb00');ctx.fillStyle=glow;ctx.fillRect(500,0,460,340);
   ctx.fillStyle='#fff0d1';ctx.beginPath();ctx.arc(770,105,34,0,Math.PI*2);ctx.fill();
-  // Continuous layered city skyline: it scrolls smoothly and never disappears when Santa jumps.
+  // Fixed distant city: this layer is anchored to the screen, not Santa's jump or the roof collision.
+  // The nearer rooftops scroll separately, while the skyline stays visible throughout every jump.
   for(let layer=0;layer<3;layer++){
-   const unit=layer===0?188:layer===1?142:104;
-   const drift=layer===0?.035:layer===1?.075:.13;
+   const unit=layer===0?205:layer===1?157:119;
+   const drift=layer===0?0:layer===1?.018:.035;
    const offset=(world*drift)%unit;
    for(let i=-2;i<Math.ceil(W/unit)+3;i++){
     const bx=i*unit-offset;
-    const seed=(i*7919+layer*104729+170000)%997;
-    const bh=(layer===0?105:layer===1?145:185)+(seed%105);
-    const bw=unit-(layer===0?12:layer===1?10:8);
-    const top=385-bh;
-    const grad=ctx.createLinearGradient(bx,top,bx+bw,390);
-    grad.addColorStop(0,layer===2?'#344b64':layer===1?'#293f59':'#20344e');
-    grad.addColorStop(1,'#0b192c');
+    const seed=Math.abs((i*7919+layer*104729+170000)%997);
+    const bw=unit-(layer===0?13:layer===1?11:9);
+    const bh=(layer===0?155:layer===1?205:245)+(seed%100);
+    const top=Math.max(38,350-bh);
+    const grad=ctx.createLinearGradient(bx,top,bx+bw,H);
+    grad.addColorStop(0,layer===2?'#405c76':layer===1?'#304b68':'#223b57');
+    grad.addColorStop(.55,'#192f49');
+    grad.addColorStop(1,'#0a192d');
     ctx.fillStyle=grad;ctx.fillRect(bx,top,bw,H-top);
-    // Rooflines, ledges and occasional rooftop structures add depth.
-    ctx.fillStyle=layer===2?'#52677a':'#172a41';ctx.fillRect(bx,top,bw,5);
-    ctx.fillStyle='#71869a';ctx.globalAlpha=.38;ctx.fillRect(bx+5,top+7,bw-10,2);ctx.globalAlpha=1;
-    if(seed%3===0){ctx.fillStyle='#172a40';ctx.fillRect(bx+bw*.62,top-13,12,13);ctx.fillRect(bx+bw*.62+17,top-8,8,8);}
+    ctx.fillStyle=layer===2?'#71889a':'#1b3049';ctx.fillRect(bx-2,top,bw+4,6);
+    ctx.fillStyle='#a6bac8';ctx.globalAlpha=.3;ctx.fillRect(bx+5,top+8,bw-10,2);ctx.globalAlpha=1;
+    if(seed%3===0){ctx.fillStyle='#172b43';ctx.fillRect(bx+bw*.62,top-18,13,18);ctx.fillRect(bx+bw*.62+18,top-11,9,11);}
     const cols=Math.max(2,Math.floor((bw-20)/19));
-    for(let row=0;row<Math.floor((H-top-24)/24);row++){
+    for(let row=0;row<Math.floor((H-top-22)/25);row++){
      for(let col=0;col<cols;col++){
-      const wx=bx+11+col*19,wy=top+16+row*24;
-      const lit=((Math.abs(i*13+col*7+row*11+layer*5))%9)<4;
-      ctx.fillStyle=lit?(layer===2?'#ffdca0':'#91c5dc'):'#14263b';
-      ctx.globalAlpha=lit?.72:.8;ctx.fillRect(wx,wy,8,12);
-      if(lit){ctx.globalAlpha=.12;ctx.fillStyle='#ffe4ad';ctx.fillRect(wx-2,wy-2,12,16);}
+      const wx=bx+11+col*19,wy=top+15+row*25;
+      const lit=(Math.abs(i*13+col*7+row*11+layer*5+seed)%11)<5;
+      ctx.fillStyle=lit?(layer===2?'#ffe0a2':'#9ccde0'):'#12263d';
+      ctx.globalAlpha=lit?.82:.9;ctx.fillRect(wx,wy,9,13);
+      if(lit){ctx.globalAlpha=.13;ctx.fillStyle='#ffe7b5';ctx.fillRect(wx-2,wy-2,13,17);}
      }
     }
     ctx.globalAlpha=1;
